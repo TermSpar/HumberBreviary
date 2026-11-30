@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="la">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breviarium Humberti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Grenze+Gotisch:wght@500;700&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+<style>
+/* VOICE  hushed, devotional, a book to pray from, not a dashboard
+   IDEA   a folio of a 13th-c. Dominican breviary: vellum, ruled margins, red rubrics, blue/red Lombards, one gold initial per hour
+   PICTURE the office itself, set as a folio page, opening under a modest title
+   COLOUR vellum ground, iron-gall ink, vermilion rubric, ultramarine, burnished gold; night = the same book by candle
+   TYPE   Grenze Gotisch (textura display) + Cardo (text) + Uncial Antiqua (Lombard capitals)
+   LAYOUT day + hours strip across the top; folio below, Latin ~60% left, English small at right; phone stacks */
+:root{color-scheme:light dark;
+--bg:light-dark(#efe4c8,#17120d);--vel:light-dark(#f8efd8,#211a13);--ink:light-dark(#1e140b,#ecdfc4);--soft:light-dark(#6b5846,#a99678);
+--red:light-dark(#a8261b,#e3735c);--blue:light-dark(#1f3f99,#93aaf5);--gold:light-dark(#b88a2a,#d9b45a);--rule:light-dark(#c9a98a,#5b4632);--line:light-dark(#e2d2ad,#3a2e22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Cardo,"Palatino Linotype",Palatino,"Book Antiqua",serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--blue)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(16px,4vw)}
+header.top{background:var(--vel);border-bottom:3px double var(--red)}
+.tbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;padding-block:18px 12px}
+h1{font:700 clamp(30px,4.6vw,48px)/1.05 "Grenze Gotisch",Cardo,serif;margin:0;color:var(--ink);letter-spacing:-.01em}
+h1 b{color:var(--red);font-weight:700}
+.sub{color:var(--soft);font-style:italic;margin:4px 0 0;font-size:16px}
+nav.views{display:flex;gap:4px;flex-wrap:wrap}
+nav.views a{padding:10px 14px;text-decoration:none;color:var(--ink);border-bottom:2px solid transparent;font-variant:small-caps;letter-spacing:.02em}
+nav.views a[aria-current=page]{border-color:var(--red);color:var(--red)}
+.dayband{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center;padding-block:14px 16px}
+.dname{font:500 clamp(24px,3.2vw,34px)/1.1 "Grenze Gotisch",Cardo,serif;margin:0;color:var(--red)}
+.dgloss{color:var(--soft);margin:4px 0 0;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:14px;padding:2px 10px;border:1px solid var(--rule);border-radius:999px;color:var(--soft);white-space:nowrap}
+.chip.k{border-color:var(--gold);color:var(--ink)}
+.dctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--rule);background:var(--vel);border-radius:6px;cursor:pointer}
+.btn:hover{border-color:var(--red)}
+.btn:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input[type=date]{min-height:44px;padding:0 10px;border:1px solid var(--rule);background:var(--vel);border-radius:6px;font-size:16px}
+.offs{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 2px}
+.offs button{flex:none;min-height:44px;padding:4px 12px;border:1px solid var(--rule);background:var(--vel);border-radius:6px;cursor:pointer;text-align:left;font:500 16px/1.15 Cardo,serif}
+.offs button span{display:block;font-size:12px;color:var(--soft)}
+.offs button[aria-selected=true]{border-color:var(--red);color:var(--red);box-shadow:inset 0 -2px 0 var(--gold)}
+.defopts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 10px;font-size:15px}
+.defopts select{min-height:40px;font-size:15px;max-width:100%;background:var(--vel);border:1px solid var(--rule);border-radius:6px}
+.resp .vv{display:block}
+.hours{display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x mandatory;border-top:1px solid var(--line);padding-block:4px}
+.hours button{flex:none;scroll-snap-align:start;min-height:56px;padding:6px 14px;border:0;background:none;cursor:pointer;text-align:left;border-bottom:3px solid transparent;border-radius:0}
+.hours button span{display:block;font-size:13px;color:var(--soft);white-space:nowrap}
+.hours button strong{font:500 19px/1.1 "Grenze Gotisch",Cardo,serif}
+.hours button[aria-selected=true]{border-color:var(--gold)}
+.hours button[aria-selected=true] strong{color:var(--red)}
+.opts{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding-block:12px;color:var(--soft);font-size:15px}
+.opts label{display:flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}
+.opts input{width:18px;height:18px;accent-color:var(--red)}
+.status{margin-left:auto;font-size:14px}
+main{padding-block:8px 48px}
+.folio{background:var(--vel);border:1px solid var(--rule);box-shadow:0 1px 0 var(--rule),0 18px 30px -24px #0006;position:relative;padding:clamp(18px,4vw,52px) clamp(18px,5vw,64px)}
+.folio:before,.folio:after{content:"";position:absolute;top:14px;bottom:14px;width:5px;border-left:1px solid var(--red);border-right:1px solid var(--red);opacity:.55}
+.folio:before{left:clamp(6px,2vw,24px)}.folio:after{right:clamp(6px,2vw,24px)}
+.rhead{display:flex;justify-content:space-between;gap:12px;color:var(--red);font-variant:small-caps;font-size:15px;border-bottom:1px solid var(--gold);padding-bottom:6px;margin-bottom:18px}
+.hourtitle{display:flex;gap:16px;align-items:center;margin:0 0 18px}
+.gold{flex:none;width:clamp(64px,9vw,88px);aspect-ratio:1;display:grid;place-items:center;font:clamp(40px,6vw,58px)/1 "Uncial Antiqua",serif;color:var(--blue);
+background:radial-gradient(circle at 30% 25%,#fff3c4 0,#e8c25a 28%,#b8862a 70%,#8a6118 100%);border:2px solid var(--red);outline:1px solid var(--gold);outline-offset:3px;box-shadow:inset 0 0 0 3px #f6e3a3aa}
+.gold i{font-style:normal;text-shadow:1px 1px 0 #fff8,-1px -1px 0 #0003}
+.hourtitle h2{font:700 clamp(30px,4vw,44px)/1.05 "Grenze Gotisch",Cardo,serif;margin:0}
+.hourtitle p{margin:2px 0 0;color:var(--soft);font-style:italic}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start}
+.row .en{color:var(--ink);text-align:left;border-left:1px solid var(--line);padding-left:14px;hyphens:auto;-webkit-hyphens:auto}
+.rub .en,.rub .en .ru{color:var(--red)}
+.en .lab{color:var(--red);font-variant:small-caps;margin-right:6px}
+.solo .row,.row.full{grid-template-columns:minmax(0,1fr)}
+.solo .row .en{display:none}
+.rub{color:var(--red);font-style:italic;font-size:15px;margin:14px 0 4px}
+.rub .la{color:var(--red)}
+.norub .rub{display:none}
+.sec{font-variant:small-caps;color:var(--red);font-size:18px;letter-spacing:.03em;margin:26px 0 6px;border-top:1px solid var(--line);padding-top:12px}
+.sec .en{font-variant:normal}
+.vr{margin:3px 0}
+.vr .sig{color:var(--red);font-weight:700;margin-right:4px}
+.ant{margin:8px 0}
+.ant .lab{color:var(--red);font-variant:small-caps;margin-right:6px}
+.ps{margin:6px 0 4px}
+.ps h3{font-weight:400;font-variant:small-caps;color:var(--red);font-size:17px;margin:16px 0 4px}
+.v{display:grid;grid-template-columns:2.2em minmax(0,1fr);margin:1px 0}
+.v .n{color:var(--soft);font-size:12px;padding-top:6px;text-align:right;padding-right:8px}
+.st{color:var(--red)}
+.cap1{font-family:"Uncial Antiqua",serif;font-size:1.06em}
+.cap1.r{color:var(--red)}.cap1.b{color:var(--blue)}
+
+
+.lomb{float:left;font:3.1em/.86 "Uncial Antiqua",serif;margin:.06em .12em 0 0;padding:.08em .1em;border:1px dotted currentColor;outline:1px solid var(--line);outline-offset:-4px}
+.lomb.r{color:var(--red)}.lomb.b{color:var(--blue)}
+.pbox{float:left;width:2.7em;height:2.7em;margin:.15em .45em .1em 0;display:grid;place-items:center;font:1.85em/1 "Uncial Antiqua",serif;background:var(--vel);border:1.5px solid #7a1f1a;box-shadow:inset 0 0 0 2px var(--vel),inset 0 0 0 3px var(--gold);width:1.55em;height:1.55em}
+.pbox.r{color:var(--red)}.pbox.b{color:var(--blue)}
+
+
+.pini{display:inline-block;font:2.15em/1 "Uncial Antiqua",serif;vertical-align:-.32em;margin-right:1px;padding:0 .08em;border:1px dotted currentColor}
+.pini.r{color:var(--red)}.pini.b{color:var(--blue)}
+.clr{clear:both}
+.hourtitle{margin:0 0 18px}
+
+
+.psv .la .v{min-height:0}
+.row.psv{align-items:start}
+.en{hyphens:auto}
+.en .pend{color:var(--line)}
+.ensec{color:var(--soft);font-variant:normal;font-size:14px}
+.solo .ensec{display:none}
+.ennote{color:var(--soft);font-size:13px;font-style:italic;margin-top:18px}
+.ordo{margin:8px 0 0;font-size:14px;color:var(--soft);max-width:70ch}
+.ordo b{color:var(--red);font-weight:400;font-variant:small-caps}
+.church{min-height:44px;display:flex;align-items:center}
+.church summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.church[open]{flex-wrap:wrap;gap:6px 14px;width:100%}
+.church input[type=text]{min-height:40px;width:6em;padding:0 8px;border:1px solid var(--rule);background:var(--vel);border-radius:6px;font-size:16px}
+.church small{color:var(--soft)}
+.raw{margin:6px 0}
+.rr{color:var(--red);font-variant:small-caps;margin:0 4px 0 0}
+.ru{color:var(--red);font-style:italic;font-size:.92em}
+.norub .ru{display:none}
+.resp{margin:8px 0 8px 1.2em}
+.resp i{color:var(--soft)}
+.htitle{color:var(--red);font-variant:small-caps;margin:6px 0 4px}
+.ps h3 .inc{color:var(--soft);font-variant:normal;font-style:italic;font-size:15px}
+.inv{font-weight:700}
+.fontes{margin-top:24px;padding-top:10px;border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+.fontes b{color:var(--red);font-weight:400;font-variant:small-caps}
+.lbl{color:var(--red);font-variant:small-caps;margin-right:6px}
+.lbl.blk{display:block;margin:0 0 4px}
+.hymn p{margin:0 0 10px}
+.hymn .sl{color:var(--red)}
+.text{margin:6px 0}
+.pv{text-decoration:underline dotted var(--gold);text-decoration-thickness:2px;text-underline-offset:4px}
+.hole{border:1px dashed var(--gold);border-radius:6px;padding:8px 12px;margin:10px 0;color:var(--soft);font-style:italic;font-size:15px;background:color-mix(in srgb,var(--gold) 7%,transparent)}
+.hole b{color:var(--red);font-style:normal;font-weight:400;font-variant:small-caps}
+.folno{text-align:center;color:var(--soft);margin-top:28px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--soft);font-size:14px;margin:14px 2px}
+.legend span{display:flex;align-items:center;gap:6px}
+.big{font-size:19px}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.month{background:var(--vel);border:1px solid var(--rule);padding:14px 16px}
+.month h3{font:500 24px/1.1 "Grenze Gotisch",Cardo,serif;color:var(--red);margin:0 0 8px}
+.month ol{list-style:none;margin:0;padding:0}
+.month li{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:6px;padding:3px 0;border-top:1px solid var(--line);font-size:15px}
+.month li b{color:var(--red);font-weight:400;text-align:right}
+.month li.dup span{color:var(--red)}
+.month button{all:unset;cursor:pointer}
+.month button:hover{text-decoration:underline}
+.notes{background:var(--vel);border:1px solid var(--rule);padding:clamp(18px,4vw,44px);max-width:860px}
+.notes h2{font:700 34px/1.1 "Grenze Gotisch",Cardo,serif;margin:0 0 10px}
+.notes h3{color:var(--red);font-variant:small-caps;font-weight:400;font-size:20px;margin:22px 0 4px}
+.notes li{margin:4px 0}
+footer{color:var(--soft);font-size:14px;padding:24px 0 40px;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:700px){.folio:not(.solo){font-size:14.5px;line-height:1.5}.folio.big:not(.solo){font-size:16px}.folio:not(.solo) .row{gap:0 9px}.folio:not(.solo) .row .en{padding-left:8px}.folio:not(.solo) .v{grid-template-columns:1.5em minmax(0,1fr)}.folio:not(.solo) .resp{margin-left:.4em}.dayband{grid-template-columns:minmax(0,1fr)}.status{margin-left:0}}
+@media(prefers-reduced-motion:no-preference){.folio{animation:rise .5s ease-out}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="tbar">
+   <div>
+    <h1>Breviarium <b>Fratrum Prædicatorum</b></h1>
+    <p class="sub">secundum ordinationem Humberti de Romanis, Magistri Ordinis, anno Domini MCCLVI</p>
+   </div>
+   <nav class="views" aria-label="Sections">
+    <a href="#officium" data-v="officium">Officium</a>
+    <a href="#calendarium" data-v="calendarium">Calendarium</a>
+    <a href="#notae" data-v="notae">De hoc opere</a>
+   </nav>
+  </div>
+  <div class="dayband">
+   <div>
+    <p class="dname" id="dname">…</p>
+    <p class="dgloss" id="dgloss"></p>
+    <div class="chips" id="chips"></div>
+    <p class="ordo" id="ordo" hidden></p>
+   </div>
+   <div class="dctl">
+    <button class="btn" id="prev" aria-label="Previous day">‹</button>
+    <input type="date" id="date" aria-label="Date">
+    <button class="btn" id="next" aria-label="Next day">›</button>
+    <button class="btn" id="today">Hodie</button>
+   </div>
+  </div>
+  <div class="offs" id="offs" role="tablist" aria-label="Office">
+   <button role="tab" data-o="diei" aria-selected="true">Officium diei<span>Office of the day</span></button>
+   <button role="tab" data-o="bvm" aria-selected="false">Officium B. Virginis<span>Little Office of Our Lady</span></button>
+   <button role="tab" data-o="def" aria-selected="false">Officium Defunctorum<span>Office of the Dead</span></button>
+  </div>
+  <div class="hours" id="hours" role="tablist" aria-label="Hours"></div>
+ </div>
+</header>
+
+<main class="wrap">
+ <section id="v-officium">
+  <div class="opts">
+   <label><input type="checkbox" id="o-en"> Anglice (English beside the Latin)</label>
+   <label><input type="checkbox" id="o-rub" checked> Rubricæ</label>
+   <label><input type="checkbox" id="o-big"> Littera maior</label>
+   <details class="church"><summary>Ecclesia propria</summary>
+    <label>Dedicatio ecclesie <input type="text" id="o-ded" placeholder="MM-DD" inputmode="numeric" maxlength="5" size="6"></label>
+    <label>Festum patroni <input type="text" id="o-pat" placeholder="MM-DD" inputmode="numeric" maxlength="5" size="6"></label>
+    <small>Both are kept as totum duplex; the Dedication has its octave.</small>
+   </details>
+   <span class="status"><span id="status"></span> <span id="enstatus"></span></span>
+  </div>
+  <div class="defopts" id="defopts" hidden>
+   <label>Vigilie <select id="d-lect"><option value="ix">novem lectionum</option><option value="iii">trium lectionum</option></select></label>
+   <label>Orationes <select id="d-pro">
+    <option value="fratres">pro fratribus, familiaribus et benefactoribus</option>
+    <option value="omnes">pro omnibus fidelibus defunctis</option>
+    <option value="anniv">in anniversario</option>
+    <option value="episcopus">pro episcopo defuncto (presente)</option>
+    <option value="vir">pro viro defuncto (presente)</option>
+    <option value="femina">pro femina defuncta (presente)</option>
+   </select></label>
+  </div>
+  <article class="folio" id="folio" aria-live="polite"></article>
+  <div class="legend">
+   <span>Every antiphon is given in full before and after its psalms. Red: rubrics; red italic: Humbert's instructions (hide with Rubricæ).</span>
+  </div>
+ </section>
+ <section id="v-calendarium" hidden>
+  <p class="sub" style="margin:16px 0">Sanctorale (selection, to be completed and checked against the 1256 calendar). Select a day to open its office.</p>
+  <div class="cal" id="cal"></div>
+ </section>
+ <section id="v-notae" hidden>
+  <div class="notes">
+   <h2>De hoc opere</h2>
+   <p>An online breviary in the manner of Divinum Officium and iBreviary, built on the Dominican office as fixed by Humbert of Romans in 1256. Every hour is put together from Humbert's own text: the psalter, the Proper of the Time, the Proper of the Saints and his calendar.</p>
+   <h3>How each hour is assembled</h3>
+   <ul>
+    <li><b>Occurrence</b> (De festis in communi): a feast of simplex rank or higher is kept on its day, even on a Sunday, except on the Sundays of Advent, Septuagesima to Palm Sunday, Ash Wednesday, Palm Sunday to Low Sunday, the Ascension and its octave day, and the vigil of Pentecost to Trinity.</li>
+    <li><b>Translation</b> (De translatione festivitatum): feasts impeded on those Sundays move to the Monday (Fabian and Sebastian to the Saturday before, Agnes to the day after Vincent); Ash Wednesday to the Tuesday before; Holy Week and Easter week: simplex feasts are only commemorated, greater feasts go to the week after Low Sunday; Ascension and its octave to the Friday; Pentecost vigil to the Friday before; Pentecost week to the feria after Trinity. The Purification is never moved.</li>
+    <li><b>Three-lesson feasts</b> are kept on free weekdays only, otherwise commemorated (none at all from Maundy Thursday to Low Sunday and in Pentecost week). Their office runs from Matins to None: one feast antiphon over the nine ferial psalms, the first Lauds antiphon alone over the Lauds psalms.</li>
+    <li><b>Octaves</b> (Andrew, John Baptist, Peter and Paul, Dominic, Laurence, Assumption, Augustine, Nativity of Our Lady, Martin): ferial days within them take the octave office, the octave day is a simplex feast; Andrew and Peter and Paul have only commemorations within the octave.</li>
+    <li><b>Concurrence</b> (De concomitantia festivitatum): first or second Vespers are chosen by rank, including the split Vespers Humbert prescribes (psalms of one day, antiphon and chapter onward of the next), first Vespers of totum duplex feasts with Pss 112, 116, 145, 146, 147, and the Saturday rules for Advent and Septuagesima to Easter.</li>
+    <li><b>Proper and Common</b> (Que requirenda sint in communi): everything a saint's proper does not supply is taken from the matching Common (apostle, evangelist, martyr, martyrs, confessor, virgin, in or out of Paschal time); Matins lessons come from the Common's nine- or three-lesson sets when the proper has none. A vigil's Vespers serve as first Vespers of the feast.</li>
+    <li><b>Memorials</b> (De memoriis faciendis; De ordine memoriarum): antiphon, versicle and collect at Lauds and Vespers for impeded feasts, memoria-rank saints, the Sunday, the season in Advent and Lent, octaves, Our Lady on Saturdays, the Cross in Paschal time and blessed Dominic, in Humbert's order. Saints without their own antiphon take the formulas of "Quomodo sint memorie faciende".</li>
+    <li>Every antiphon is printed in full, before and after its psalms; chapters, collects, versicles, responsories and hymns given only by incipit in Humbert are filled in from their full text.</li>
+    <li><b>Office of Our Lady on Saturday</b> in convent, the <b>Dedication</b> and the <b>patron</b> of the church (Ecclesia propria), and the nocturns of each day within octaves are applied.</li>
+   </ul>
+   <h3>Officium Beate Virginis and Officium Defunctorum</h3>
+   <ul>
+    <li>Both are distinct offices, chosen above the hours. The daily Office of Our Lady has all eight hours, with Humbert's Advent and after-Epiphany collects, the Advent and Paschal antiphons at the Magnificat, and a note on the days it is intermitted (Christmastide, Holy Week to the Monday after Low Sunday, Pentecost to Trinity, duplex feasts, and when her office is said in convent).</li>
+    <li>The Office of the Dead has Vespers, Matins (vigils) and Lauds, psalms ending with Requiem eternam. Vigils of nine lessons, or of three lessons with the nocturn of the weekday; the ninth responsory with three verses (all five on All Souls). Collects in Humbert's order for the brethren and benefactors, an anniversary, a bishop, a man or a woman lately dead, or all the faithful departed. A note gives Humbert's days of intermission.</li>
+   </ul>
+   <h3>Limits of this version</h3>
+   <ul>
+    <li>English: fixed in the page. Psalms, canticles and other scripture from the Douay-Rheims (Challoner); antiphons and prayers from the English of a bilingual Breviarium Romanum where the Latin agrees; the rest translated in the same manner. Texts not yet translated show a dash.</li>
+    <li>The engine has been checked against Humbert's Ordo for 2026–27 only.</li>
+   </ul>
+   <h3>Source</h3>
+   <p>Text: transcription of the Humbert breviary by the BreviaryTypesetting project (CC BY-SA 4.0), the same text as the Humbert_kdp.pdf edition. This site's use of it is shared under the same licence.</p>
+  </div>
+ </section>
+</main>
+<footer>Breviarium secundum usum Fratrum Prædicatorum · textus Humberti (CC BY-SA 4.0) · · i ·</footer>
+
+<script src="ordo.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

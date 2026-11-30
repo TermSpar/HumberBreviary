@@ -1,0 +1,734 @@
+{
+"01-01": {
+"f": "Circumcisio domini. Duplex.",
+"x": ""
+},
+"01-02": {
+"f": "Oct. Sancti Stephani.",
+"x": ""
+},
+"01-03": {
+"f": "Oct. Sancti Iohannis.",
+"x": "Incipit Quartus Embolismus."
+},
+"01-04": {
+"f": "Oct. Sanctorum Innocentium.",
+"x": ""
+},
+"01-06": {
+"f": "Epiphania Domini. Totum Dup.",
+"x": ""
+},
+"01-07": {
+"f": "",
+"x": "Claves. LXX."
+},
+"01-10": {
+"f": "Pauli Heremite. Mem.",
+"x": ""
+},
+"01-13": {
+"f": "Oct. Epiphanie. Simplex. Hylarii et Remigii. Mem.",
+"x": ""
+},
+"01-14": {
+"f": "Felicis Presbiteri et Confessoris. III. Lect.",
+"x": ""
+},
+"01-15": {
+"f": "Mauri Abbatis. III. Lect.",
+"x": ""
+},
+"01-16": {
+"f": "Marcelli Pape et Martyris. III. Lect.",
+"x": ""
+},
+"01-17": {
+"f": "Anthonii Abbatis. III. Lect.",
+"x": ""
+},
+"01-18": {
+"f": "Prisce Virginis et Martyris. III. Lect.",
+"x": "Sol in Aquario. Initium LXX."
+},
+"01-20": {
+"f": "Fabiani et Sebastiani Martyrum. Simplex.",
+"x": ""
+},
+"01-21": {
+"f": "Agnetis Virginis et Martyris. Simplex.",
+"x": ""
+},
+"01-22": {
+"f": "Vincentii Martyris. Semid.",
+"x": ""
+},
+"01-23": {
+"f": "Emerentiane Virginis et Martyris. Mem.",
+"x": ""
+},
+"01-25": {
+"f": "Conversio Sancti Pauli. Semid.",
+"x": ""
+},
+"01-27": {
+"f": "Iuliani Episcopi et Confessoris. Mem.",
+"x": ""
+},
+"01-28": {
+"f": "Agnetis Secundo. III. Lect.",
+"x": "Claves XL."
+},
+"02-01": {
+"f": "Ignatii Episcopi et Martyris. Mem.",
+"x": "Finis. IIII. embolismi."
+},
+"02-02": {
+"f": "Purificatio Sancte Marie Virginis. Totum Dup.",
+"x": ""
+},
+"02-03": {
+"f": "Blasii Episcopi et Martyris. III. Lect.",
+"x": ""
+},
+"02-04": {
+"f": "Anniversarium Patrum et Matrum.",
+"x": ""
+},
+"02-05": {
+"f": "Agathe Virginis et Martyris. Simplex.",
+"x": ""
+},
+"02-06": {
+"f": "Vedasti et Amandi Episcoporum. Memor.",
+"x": ""
+},
+"02-08": {
+"f": "",
+"x": "Initium. XL."
+},
+"02-10": {
+"f": "Scolastice Virginis. Mem.",
+"x": ""
+},
+"02-14": {
+"f": "Valentini Martyris. III. Lect.",
+"x": ""
+},
+"02-15": {
+"f": "",
+"x": "Sol in Piscibus."
+},
+"02-22": {
+"f": "Cathedra Sancti Petri. Simplex.",
+"x": ""
+},
+"02-24": {
+"f": "Mathie Apostoli. Semid.",
+"x": "Locus Byssexti."
+},
+"03-01": {
+"f": "Albini Episcopi et Confessoris. Mem.",
+"x": ""
+},
+"03-05": {
+"f": "",
+"x": "Incipit. VII. Embolismus."
+},
+"03-06": {
+"f": "",
+"x": "Incipit. III. Embolismus."
+},
+"03-11": {
+"f": "",
+"x": "Claves Pasche."
+},
+"03-12": {
+"f": "Gregorii Pape et Conf. Simplex.",
+"x": ""
+},
+"03-14": {
+"f": "",
+"x": "Ultima XXL."
+},
+"03-15": {
+"f": "",
+"x": "Equinoctium Vernale."
+},
+"03-18": {
+"f": "",
+"x": "Sol in Ariete."
+},
+"03-21": {
+"f": "Benedicti Abbatis. Simplex.",
+"x": ""
+},
+"03-22": {
+"f": "",
+"x": "Primum Pascha."
+},
+"03-25": {
+"f": "Annunciatio Dominica. Totum Dupl.",
+"x": ""
+},
+"04-03": {
+"f": "",
+"x": "Finis. VII. Embolismus."
+},
+"04-04": {
+"f": "Ambrosii Episcopi et Conf. Simplex.",
+"x": "Finis. VI. Embolismus."
+},
+"04-14": {
+"f": "Tyburcii Valeriani, et Maximi Martyrum. III. Lect.",
+"x": ""
+},
+"04-15": {
+"f": "",
+"x": "Claves Rogationum."
+},
+"04-17": {
+"f": "",
+"x": "Sol in Tauro."
+},
+"04-23": {
+"f": "Georgii Martyris. Simplex.",
+"x": ""
+},
+"04-25": {
+"f": "Marci Evangeliste. Semid.",
+"x": "Ultimum Pascha."
+},
+"04-28": {
+"f": "Vitalis Martyris. III. Lect.",
+"x": ""
+},
+"04-29": {
+"f": "Beati Petri Martyris de Ordines Predic. Totum Dup. Claves Pente.",
+"x": ""
+},
+"05-01": {
+"f": "Philippi et Iacobi Apostolorum. Semid.",
+"x": ""
+},
+"05-03": {
+"f": "Inventio Sancte Crucis. Semid. Alexandri Eventii, et Theodoli. Martyrum. Mem.",
+"x": ""
+},
+"05-04": {
+"f": "Festum Corone Domini. Simplex.",
+"x": ""
+},
+"05-06": {
+"f": "Iohannis Ante Portam Latinam. Semid.",
+"x": ""
+},
+"05-10": {
+"f": "Gordiani et Epimachi Martyrum. III. Lect.",
+"x": ""
+},
+"05-12": {
+"f": "Neri, Achillei, et Pancratii Martyrum. III. Lect.",
+"x": ""
+},
+"05-18": {
+"f": "",
+"x": "Sol in Geminis."
+},
+"05-19": {
+"f": "Potentiane Virginis. Mem.",
+"x": ""
+},
+"05-23": {
+"f": "Translatio Beati Dominici. Totum Dup.",
+"x": ""
+},
+"05-25": {
+"f": "Urbani Pape et Martyris. III. Lect.",
+"x": ""
+},
+"05-31": {
+"f": "Petronille Virginis. Mem.",
+"x": ""
+},
+"06-02": {
+"f": "Marcellini et Petri Martyrum. III. Lect.",
+"x": ""
+},
+"06-08": {
+"f": "Medardi Episcopi et Conf. Mem.",
+"x": ""
+},
+"06-09": {
+"f": "Primi et Feliciani Martyrum. III. Lect.",
+"x": ""
+},
+"06-11": {
+"f": "Barnabe Apostoli. Semid.",
+"x": ""
+},
+"06-12": {
+"f": "Basilidis Cyrini, Naboris, et Nazarii, Martyrum. III. Lect.",
+"x": ""
+},
+"06-14": {
+"f": "",
+"x": "Solsticium Estivale."
+},
+"06-15": {
+"f": "Viti et Modesti Martyrum. Mem.",
+"x": ""
+},
+"06-16": {
+"f": "Cyrici et Iulite Martyrum. Mem.",
+"x": ""
+},
+"06-17": {
+"f": "",
+"x": "Sol in Cancio."
+},
+"06-18": {
+"f": "Marci et Marcelliani Martyrum. III. Lect.",
+"x": ""
+},
+"06-19": {
+"f": "Gervasii et Prothasii Martyrum. Simplex.",
+"x": ""
+},
+"06-23": {
+"f": "",
+"x": "Vigilia."
+},
+"06-24": {
+"f": "Nativitas Sancti Iohannis Baptiste. Dupl.",
+"x": ""
+},
+"06-26": {
+"f": "Iohannis et Pauli Martyrum. Simplex.",
+"x": ""
+},
+"06-28": {
+"f": "Leonis Pape et Conf. Memoria.",
+"x": "Vigilia."
+},
+"06-29": {
+"f": "Apostolorum Petri et Pauli. Duplex.",
+"x": ""
+},
+"06-30": {
+"f": "Commemoratio Sancti Pauli. Semid.",
+"x": ""
+},
+"07-01": {
+"f": "Octava Sancti Iohannis Baptiste. Simplex.",
+"x": ""
+},
+"07-02": {
+"f": "Processi et Martiniani Martyrum. Mem.",
+"x": ""
+},
+"07-06": {
+"f": "Octava Apostolorum Petri et Pauli. Simplex.",
+"x": ""
+},
+"07-10": {
+"f": "Septem Fratrum. III. Lect.",
+"x": ""
+},
+"07-14": {
+"f": "",
+"x": "Dies Caniculares."
+},
+"07-18": {
+"f": "",
+"x": "Sol in Leone."
+},
+"07-20": {
+"f": "Margarete Virginis et Martyris. Simplex.",
+"x": ""
+},
+"07-21": {
+"f": "Praxedis Virginis. III. Lect.",
+"x": ""
+},
+"07-22": {
+"f": "Marie Magdalene. Semid.",
+"x": ""
+},
+"07-23": {
+"f": "Apollinaris Episcopi et Martyris. III. Lect.",
+"x": ""
+},
+"07-24": {
+"f": "Christine Virginis et Martyris. Mem.",
+"x": ""
+},
+"07-25": {
+"f": "Iacobi Apostoli. Semi. Christofori et Cucufatis Martyrum. Mem.",
+"x": ""
+},
+"07-28": {
+"f": "Nazarii, Celsi, et Pantaleonis. Martyrum. III. Lect.",
+"x": ""
+},
+"07-29": {
+"f": "Felicis, Simplicii, Faustini, et Beatricis Martyrum. III. Lect.",
+"x": ""
+},
+"07-30": {
+"f": "Abdon et Sennen Martyrum. III. Lect.",
+"x": ""
+},
+"07-31": {
+"f": "Germani Episcopi et Conf. III. Lect.",
+"x": ""
+},
+"08-01": {
+"f": "Ad Vincula Sancti Petri. Simplex. Sanctorum Machabeorum Martyrum. Mem.",
+"x": ""
+},
+"08-02": {
+"f": "Stephani Pape et Martyris. III. Lect.",
+"x": ""
+},
+"08-03": {
+"f": "Inventio Sancti Stephani. Simplex.",
+"x": ""
+},
+"08-05": {
+"f": "Beati Dominici Conf. Totum Dup.",
+"x": ""
+},
+"08-06": {
+"f": "Sixti Pape, Felicissimi et Agapiti Martyrum. Mem.",
+"x": ""
+},
+"08-07": {
+"f": "Donati Episcopi et Martyris. Mem.",
+"x": ""
+},
+"08-08": {
+"f": "Cyriaci Sociorumque eius Martyrum. Mem.",
+"x": ""
+},
+"08-09": {
+"f": "",
+"x": "Vigilia."
+},
+"08-10": {
+"f": "Laurentii Martyris. Semid.",
+"x": ""
+},
+"08-11": {
+"f": "Tiburtii Martyris. Mem.",
+"x": ""
+},
+"08-12": {
+"f": "Octava Sancti Dominici. Simplex.",
+"x": ""
+},
+"08-13": {
+"f": "Ypoliti Sociorumque eius. Simplex.",
+"x": ""
+},
+"08-14": {
+"f": "Eusebii Presbiteri et Conf. Mem.",
+"x": "Vigilia."
+},
+"08-15": {
+"f": "Assumptio Beate Marie Virginis. Totum Dupl.",
+"x": ""
+},
+"08-17": {
+"f": "Octava Sancti Laurentii. Simplex.",
+"x": ""
+},
+"08-18": {
+"f": "Agapiti Martyris. Mem.",
+"x": "Sol in Virgine."
+},
+"08-20": {
+"f": "Bernardi Abbatis. Simplex.",
+"x": ""
+},
+"08-22": {
+"f": "Octava Sancte Marie. Simplex. Tymothei et Symphoriani Martyrum. Mem.",
+"x": ""
+},
+"08-24": {
+"f": "Bartholomei Apostoli. Semid.",
+"x": ""
+},
+"08-27": {
+"f": "Rufi Martyris. Mem.",
+"x": ""
+},
+"08-28": {
+"f": "Augustini Episcopi et Conf. Totum Dup.",
+"x": ""
+},
+"08-29": {
+"f": "Decollatio Sancti Iohannis Baptiste. Simplex. Sabine Martyris. Mem.",
+"x": ""
+},
+"08-30": {
+"f": "Felicis, et Adaucti Martyrum. Mem.",
+"x": ""
+},
+"08-31": {
+"f": "",
+"x": "Finis Quinti Embolismus."
+},
+"09-01": {
+"f": "Egidii Abbatis. Mem.",
+"x": ""
+},
+"09-02": {
+"f": "",
+"x": "Incipit. II. Embolismus."
+},
+"09-04": {
+"f": "Octava Sancti Augustini. Simplex. Marcelli Martyris. Mem.",
+"x": ""
+},
+"09-05": {
+"f": "Anniversarium Familiarium et Benefactorum Ordinis Nostri.",
+"x": ""
+},
+"09-08": {
+"f": "Nativitas Sancte Marie Virginis. Totum Dup.",
+"x": ""
+},
+"09-09": {
+"f": "Gorgonii Martyris. Mem.",
+"x": ""
+},
+"09-11": {
+"f": "Prothi et Iacinti Martyrum. Mem.",
+"x": ""
+},
+"09-14": {
+"f": "Exaltatio Sancte Crucis. Semid. Cornelii, et Cipriani Martyrum. Mem.",
+"x": "Equinoctium Autumpnale."
+},
+"09-15": {
+"f": "Octava Sancte Marie. Simplex. Nichomedis Martyris. Mem.",
+"x": ""
+},
+"09-16": {
+"f": "Eufemie Virginis et Martyris. III. Lect.",
+"x": ""
+},
+"09-17": {
+"f": "Lamberti Episcopi et Martyris. Mem.",
+"x": "Sol in Libra."
+},
+"09-20": {
+"f": "",
+"x": "Vigilia."
+},
+"09-21": {
+"f": "Matthei Apostoli et Evangeliste. Semid.",
+"x": ""
+},
+"09-22": {
+"f": "Mauritii Sociorumque eius Martyrum. Simplex.",
+"x": ""
+},
+"09-27": {
+"f": "Cosme et Damiani Martyrum. Simplex.",
+"x": ""
+},
+"09-29": {
+"f": "Michaelis Archangeli. Dup.",
+"x": ""
+},
+"09-30": {
+"f": "Iheronimi Presbiteri et Conf. Simplex.",
+"x": "Finis Secundi Embolismus."
+},
+"10-01": {
+"f": "Remigii Episcopi et Conf. III. Lect.",
+"x": ""
+},
+"10-02": {
+"f": "Leodegarii Episcopi et Martyris. Mem.",
+"x": ""
+},
+"10-04": {
+"f": "Francisci Confessoris. Simplex.",
+"x": ""
+},
+"10-07": {
+"f": "Marci Pape et Conf. III. Lect. Sergii, et Bachi, Marcelli, et Apulei. Martyrum. Mem.",
+"x": ""
+},
+"10-09": {
+"f": "Dionisii Sociorumque eius Martyrum. Simplex.",
+"x": ""
+},
+"10-10": {
+"f": "Anniversarium Omnium Fratrum Ordinis Nostri.",
+"x": ""
+},
+"10-14": {
+"f": "Calyxti Pape et Martyris. Mem.",
+"x": ""
+},
+"10-18": {
+"f": "Luce Evangeliste. Semid.",
+"x": "Sol in Scorpione."
+},
+"10-21": {
+"f": "Undecim Milium Virginum et Martyrum. Mem.",
+"x": ""
+},
+"10-25": {
+"f": "Crispini et Crispiani Martyrum. Mem.",
+"x": ""
+},
+"10-27": {
+"f": "",
+"x": "Vigilia."
+},
+"10-28": {
+"f": "Symonis et Iude Apostolorum. Semid.",
+"x": ""
+},
+"10-31": {
+"f": "Quintini Martyris. Mem.",
+"x": "Vigilia."
+},
+"11-01": {
+"f": "Festivitas Omnium Sanctorum. Totum Dup.",
+"x": ""
+},
+"11-02": {
+"f": "Commemoratio Omnium Fidelium Defunctorum.",
+"x": "Incipit. V. Embolismus."
+},
+"11-08": {
+"f": "Quatuor Coronatorum Martyrum. III. Lect.",
+"x": ""
+},
+"11-09": {
+"f": "Theodori Martyris. III. Lect.",
+"x": ""
+},
+"11-11": {
+"f": "Martini Episcopi et Conf. Semid. Menne Martyris. Mem.",
+"x": ""
+},
+"11-13": {
+"f": "Brictii Episcopi et Conf. Mem.",
+"x": ""
+},
+"11-17": {
+"f": "",
+"x": "Sol in Sagittario."
+},
+"11-18": {
+"f": "Octava Sancti Martini. Simplex.",
+"x": ""
+},
+"11-19": {
+"f": "Sancte Elysabeth. Mem.",
+"x": ""
+},
+"11-22": {
+"f": "Cecilie Virginis et Martyris. Simplex.",
+"x": ""
+},
+"11-23": {
+"f": "Clementis Pape et Martyris. Simplex.",
+"x": ""
+},
+"11-24": {
+"f": "Crisogoni Martyris. Mem.",
+"x": ""
+},
+"11-25": {
+"f": "Katherine Virginis et Martyris. Semid.",
+"x": ""
+},
+"11-27": {
+"f": "Vitalis et Agricole Martyrum. Mem.",
+"x": ""
+},
+"11-29": {
+"f": "Saturnini Martyris. Mem.",
+"x": "Vigilia."
+},
+"11-30": {
+"f": "Andree Apostoli. Semid.",
+"x": ""
+},
+"12-01": {
+"f": "",
+"x": "Finis. V. Embolismus."
+},
+"12-02": {
+"f": "",
+"x": "Incipit Primus Embolismus."
+},
+"12-06": {
+"f": "Nicolai Episcopi. Semid.",
+"x": ""
+},
+"12-07": {
+"f": "Octava Sancti Andree. Mem.",
+"x": ""
+},
+"12-11": {
+"f": "Damasi Pape et Confess. Mem.",
+"x": ""
+},
+"12-13": {
+"f": "Lucie Virginis et Martyris. Simplex.",
+"x": ""
+},
+"12-15": {
+"f": "",
+"x": "Solsticium Hyemale."
+},
+"12-17": {
+"f": "",
+"x": "O Sapiencia."
+},
+"12-18": {
+"f": "",
+"x": "Sol in Capricorno."
+},
+"12-21": {
+"f": "Thome Apostoli. Semid.",
+"x": ""
+},
+"12-24": {
+"f": "",
+"x": "Vigilia."
+},
+"12-25": {
+"f": "Nativitas Domini Nostri Ihesu Christi. Totum Dupl.",
+"x": ""
+},
+"12-26": {
+"f": "Stephani Prothomartyris. Totum Dup.",
+"x": ""
+},
+"12-27": {
+"f": "Iohannis Apostoli et Evangeliste. Totum Dupl.",
+"x": ""
+},
+"12-28": {
+"f": "Sanctorum Innocentium. Simplex.",
+"x": ""
+},
+"12-29": {
+"f": "Thome Episcopi et Martyris. Simplex.",
+"x": ""
+},
+"12-31": {
+"f": "Silvestri Pape et Confessoris. Simplex.",
+"x": "Finis. I. Embolismus."
+}
+}
