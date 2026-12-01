@@ -498,15 +498,16 @@ function endPer(s0){
  let s = clean(s0).replace(/\s*(Dominus vobiscum|Domine exaudi|Benedicamus)[\s\S]*$/,"").trim();
  for(let n=0;n<4;n++) s = s.replace(/[,.]?\s*(etc|et cetera)\.?\s*$/i,"").replace(/\s*Amen\.?\s*$/,"").trim();
  const rules = [
-  [/\s*Per eumdem Christum dominum nostrum\.?$/i, " Per eumdem Christum dominum nostrum. Amen."],
+  [/\s*Per eu[mn]dem Christum dominum nostrum\.?$/i, " Per eumdem Christum dominum nostrum. Amen."],
   [/\s*Per Christum dominum nostrum\.?$/i, " Per Christum dominum nostrum. Amen."],
-  [/\s*Per eumdem (dominum nostrum|do)\.?$/i, " "+PER_EUM],
+  [/\s*Per eu[mn]dem( dominum nostrum| dominum| do)?\.?$/i, " "+PER_EUM],
   [/\s*Per (dominum nostrum|dominum|do)\.?$/i, " "+PER_DOM],
   [/\s*Per\.?$/i, " "+PER_DOM],
-  [/\s*Qui tecum vivit\.?$/i, " "+QUI_TECUM],
+  [/\s*Qui tecum( vivit)?\.?$/i, " "+QUI_TECUM],
   [/\s*Qui vivis( et regnas)?( cum deo)?[,.]?$/i, " "+QUI_VIVIS],
   [/,?\s*Christum Dominum nostrum\.?$/i, ", Christum Dominum nostrum. Amen."],
-  [/,?\s*Dominum nostrum Ihesum Christum\.?$/i, ", Dominum nostrum Ihesum Christum filium tuum, "+QUI_TECUM.replace(/^Qui/,"qui")]
+  [/[.,]?\s*Dominum nostrum Ihesum Christum\.?$/i, ", Dominum nostrum Ihesum Christum filium tuum, "+QUI_TECUM.replace(/^Qui/,"qui")],
+  [/[.,]?\s*Dominum nostrum\.?$/i, ", Dominum nostrum Ihesum Christum filium tuum, "+QUI_TECUM.replace(/^Qui/,"qui")]
  ];
  for(const [re,rep] of rules){ if(re.test(s)) return s.replace(re, rep); }
  return /[.!?]$/.test(s) ? s : s+".";
@@ -951,6 +952,216 @@ const SUN = [["92"],["99"],["62","66"],["benedicite"],["148","149","150"]];
 // ---------- assembly ----------
 const OPTS = {defunct:false, parvum:false};
 function setOptions(o){ Object.assign(OPTS, o||{}); }
+
+// ---- blessings at Matins lessons and after Compline (Humbert, sec. "Benedictiones Lectionum in Matutinis"; Compline: "Deinde detur benedictio") ----
+const BEN_STD = ["Benedictione perpetua, benedicat nos pater eternus.","Unigenitus dei filius, nos benedicere et adiuvare dignetur.","Spiritus sancti gratia illuminare dignetur sensus et corda nostra.","Deus pater omnipotens, sit nobis propitius et clemens.","Ad gaudia paradisi, perducat nos misericordia Christi.","Ignem sui amoris, accendat deus in cordibus nostris.","Ille nos benedicat, qui sine fine vivit et regnat.","Divinum auxilium, maneat semper nobiscum.","Ad societatem civium supernorum, perducat nos rex angelorum."];
+const BEN_BVM = ["Alma virgo virginum, intercedat pro nobis ad dominum.","Sancta dei genitrix, sit nobis auxiliatrix.","Nos cum prole pia, benedicat virgo Maria.","Ab hoste maligno eripiat nos dei genitrix virgo.","Ihesus Marie filius, sit nobis clemens et propicius.","Stella Maria maris succurre piissima nobis.","Oret voce pia, pro nobis virgo Maria.","In tribulatione et angustia subveniat nobis pia virgo Maria.","Ad societatem civium supernorum, perducat nos regina angelorum."];
+const ROMN = {i:1,ii:2,iii:3,iv:4,v:5,vi:6,vii:7,viii:8,ix:9,prima:1,secunda:2,tertia:3,tercia:3,quarta:4,quinta:5,sexta:6,septima:7,octava:8,nona:9};
+const TRIDUUM = /Cena Domini|Parasceve|Sabbato sancto/i;
+function addBlessings(items, dd, hour, used){
+ if(hour==="completorium"){
+  if(/Cena Domini|Parasceve/i.test(dd.name||"")) return;
+  const i = items.findIndex(x=>x.k==="raw" && x.toks && x.toks.some(t=>t[0]==="u" && /Deinde detur benedictio/.test(t[1])));
+  let at = i;
+  if(at<0){ for(let q=items.length-1;q>=0;q--){ if(items[q].k==="vr" && /Benedicamus domino/i.test(items[q].v||"")){ at=q; break; } } }
+  if(at<0) return;
+  items.splice(at+1, 0, {k:"h", la:"Benedictio", en:"Blessing"}, {k:"tx", la:"Benedicat et custodiat nos omnipotens et misericors dominus, Pater et Filius et Spiritus sanctus. ℟. Amen.", lab:"Benedictio", ini:true});
+  return;
+ }
+ if(hour!=="matutinum" || TRIDUUM.test(dd.name||"")) return;
+ const titles = [...used].map(i=>SECS[i]&&SECS[i].title||"").join(" | ");
+ const bvm = /(Beate|Sancte) Marie|Beata Virgine|Purificatione|Annuntiatione/i.test(titles);
+ const xmas = keyOf(dd.d)==="12-25";
+ const raws = items.filter(x=>x.k==="raw" && x.toks);
+ // count lessons to know if nine or three
+ let maxN = 0; raws.forEach(x=>x.toks.forEach(t=>{ if(t[0]==="r"){ const m=/Lectio\s+([A-Za-z]+)/i.exec(t[1]); if(m && ROMN[m[1].toLowerCase()]) maxN=Math.max(maxN, ROMN[m[1].toLowerCase()]); } }));
+ const nine = maxN>3;
+ raws.forEach(x=>{
+  const T = x.toks; if(T.some(t=>t[0]==="u" && /Lector non petat/.test(t[1]))) return;
+  if(T.some(t=>/Iube domne benedicere/.test(t[1]||""))) return;
+  const out = []; let seq = 0;
+  for(let i=0;i<T.length;i++){
+   const t = T[i]; if(t[0]==="r" && /^\s*Lectio\.?\s*$/.test(t[1])){ t.__n = ++seq; } const m = t[0]==="r" && /\bLectio\s+([A-Za-z]+)\b/i.exec(t[1]);
+   let n = (m && ROMN[m[1].toLowerCase()]) || t.__n;
+   if(!n && t[0]==="r" && /^\s*Omelia/i.test(t[1])){ let prevLect=false; for(let q=out.length-1;q>=Math.max(0,out.length-4);q--){ if(out[q][0]==="r" && /Lectio|Secundum/i.test(out[q][1])) prevLect=true; } if(!prevLect) n=7; }
+   if(!n){ out.push(t); continue; }
+   // gospel lesson (homily) ?
+   let j=i+1, gospel=/Secundum|Evangel|Omelia/i.test(t[1]);
+   while(j<T.length && !(T[j][0]==="x"||T[j][0]==="rs"||T[j][0]==="p"||T[j][0]==="V"||(T[j][0]==="r" && /Lectio|Ps\.|Ant\.|Ad Laudes|Te deum|Nocturn|In Laudibus/i.test(T[j][1])))){ if(T[j][0]==="r" && /Omelia|Evangel|Secundum/i.test(T[j][1])) gospel=true; j++; }
+   let b;
+   if(bvm){ const k = nine ? n-1 : n+5; b = BEN_BVM[k]; if((nine?n===7:n===1) && gospel) b = "Evangelica lectio, sit nobis salus et protectio."; }
+   else { b = BEN_STD[nine ? n-1 : n-1]; if(n===7 && gospel) b = "Evangelica lectio, sit nobis salus et protectio."; if(xmas && n===8) b="Per evangelica dicta, deleantur nostra delicta."; if(xmas && n===9) b="Intellectum sancti evangelii, aperiat nobis virtus spiritus sancti."; }
+   if(j>i+1 && T[j] && T[j][0]==="x" && T[j-1][0]==="t" && T[j-1][1].trim().length<12) j--; if(j>i+1 && T[j-1][0]==="R") j--;
+   if(n===1 || (nine && (n===4 || n===7))) out.push(["n"],["t"," Pater noster. "],["u","secreto. "],["t"," Et ne nos inducas in temptationem. "],["R"],["t"," Sed libera nos a malo. "]);
+   out.push(["n"],["t"," Iube domne benedicere. "],["r"," Benedictio. "],["t"," "+b+" "],["R"],["t"," Amen. "],["n"]);
+   for(let k=i;k<j;k++) out.push(T[k]);
+   const body = T.slice(i,j).map(z=>z[1]||"").join(" ");
+   if(!/Tu autem/.test(body)) out.push(["n"],["t"," Tu autem domine miserere nostri. "],["R"],["t"," Deo gratias. "],["n"]);
+   i = j-1;
+  }
+  x.toks = out;
+ });
+}
+
+// Fill a proper Matins that lacks the first nocturn and/or lessons I–VI (Humbert leaves these to the Common / the legendary)
+const NOCT_RX = /In (Primo|Secundo|Tertio|Tercio) Noct/i;
+function lessonsSplit(si){ const T=SECS[si].toks, L={}; let cur=null;
+ T.forEach(t=>{ const m = t[0]==="r" && /\bLectio\s+([A-Za-z]+)\b/i.exec(t[1]); const n = m && ROMN[m[1].toLowerCase()]; if(n){ cur=n; L[n]=[["n"],t]; return; } if(cur && (t[0]==="t"||t[0]==="u"||(t[0]==="r" && /Omelia|Secundum/i.test(t[1])))) L[cur].push(t); else if(cur && t[0]==="n") L[cur].push(t); });
+ return L; }
+function afterVersicle(T, from){ // index just after the nocturn versicle that follows the last psalm in T[from..]
+ let lastP=-1; for(let i=from;i<T.length;i++){ if(T[i][0]==="p") lastP=i; if(i>from && T[i][0]==="r" && NOCT_RX.test(T[i][1])) break; }
+ if(lastP<0) return -1;
+ for(let i=lastP;i<T.length;i++){ if(T[i][0]==="V"){ let j=i+1; while(j<T.length && T[j][0]==="t") j++; if(T[j] && T[j][0]==="R"){ j++; while(j<T.length && T[j][0]==="t" && !(T[j+1] && T[j+1][0]==="x")) j++; } return j; } if(T[i][0]==="x"||T[i][0]==="rs"){ let k=i; if(k>lastP+1 && T[k-1][0]==="t" && T[k-1][1].trim().length<12) k--; if(k>lastP+1 && T[k-1][0]==="R") k--; return k; } }
+ return -1; }
+function completeMatins(own, com, lessSi){
+ const hasL = n => own.some(t=>t[0]==="r" && new RegExp("\\bLectio\\s+"+({1:"(Prima|I)",4:"(Quarta|IV)"})[n]+"\\b","i").test(t[1]));
+ const n2 = own.findIndex(t=>t[0]==="r" && /In Secundo Noct/i.test(t[1]));
+ const hasN1 = own.slice(0, n2<0?own.length:n2).some(t=>t[0]==="p");
+ if(n2<0 || (hasN1 && hasL(1) && hasL(4))) return own;
+ const L = lessSi>=0 ? lessonsSplit(lessSi) : {};
+ const out = own.slice();
+ // nocturn II lessons
+ const interleave = (at, ls) => { // put each lesson before the next responsory anchor
+  let pos = at;
+  ls.forEach((les, idx)=>{ if(!les) return;
+   let a = -1; for(let i=pos;i<out.length;i++){ if(out[i][0]==="r" && NOCT_RX.test(out[i][1])) break; if(out[i][0]==="x"){ a=i; break; } }
+   if(a<0){ out.splice(pos,0,...les); pos += les.length; return; }
+   if(a>0 && out[a-1][0]==="t" && out[a-1][1].trim().length<12) a--; if(a>0 && out[a-1][0]==="R") a--;
+   out.splice(a,0,...les); pos = a+les.length+2;
+  }); };
+ if(!hasL(4) && L[4]){ const k = afterVersicle(out, n2); if(k>0) interleave(k, [L[4],L[5],L[6]]); }
+ // nocturn I psalms (from the Common) and lessons
+ let ins = [];
+ if(!hasN1 && com.length){
+  const c1 = com.findIndex(t=>t[0]==="r" && /In Primo Noct/i.test(t[1])), c2 = com.findIndex(t=>t[0]==="r" && /In Secundo Noct/i.test(t[1]));
+  const hy = com.findIndex(t=>t[0]==="r" && /Ymnus/i.test(t[1]));
+  if(c1>=0){ const kv = afterVersicle(com, c1); ins = com.slice(hy>=0 && hy<c1 && !own.some(t=>t[0]==="h"||(t[0]==="r"&&/Ymnus/i.test(t[1]))) ? hy : c1, kv>0?kv:(c2>0?c2:com.length)); }
+ }
+ if(!hasL(1) && L[1]) ins = ins.concat(L[1], L[2]||[], L[3]||[], [["n"]]);
+ if(ins.length){
+  const p1 = out.findIndex(t=>t[0]==="r" && /In Primo Noct/i.test(t[1]));
+  let at = hasN1 ? afterVersicle(out, p1>=0?p1:0) : out.findIndex(t=>t[0]==="i");
+  at = hasN1 ? at : (at>=0 ? at+1 : 0);
+  if(at<0) at = n2;
+  const lessN1 = (!hasL(1) && L[1]) ? [L[1],L[2],L[3]] : null;
+  if(lessN1) ins = ins.slice(0, ins.length - (L[1].length+(L[2]||[]).length+(L[3]||[]).length+1));
+  out.splice(at, 0, ["n"], ...ins);
+  if(lessN1) interleave(at+1+ins.length, lessN1);
+ }
+ return out;
+}
+
+
+// ---------- ferial Matins lessons (Humbert, Advent rubric: "illi qui non habent Biblias possunt repetere per ferias lectiones dominicales"; sec. "De Omelia Dominicali": an impeded Sunday homily is read on a vacant feria of its week) ----------
+const ROMW = ["","Prima","Secunda","Tertia"];
+function lessonToks(T, nums){ const out=[]; let on=0, idx=0;
+ for(const t of T){
+  const m = t[0]==="r" && /\bLectio\s+([A-Za-z]+)\b/i.exec(t[1]); const n = m && ROMN[m[1].toLowerCase()];
+  if(n){ if(nums.includes(n)){ on=n; idx++; out.push(["n"], ["r", t[1].replace(/\bLectio\s+[A-Za-z]+\.?/i, "Lectio "+ROMW[idx]+".")]); } else on=0; continue; }
+  if(!on) continue;
+  if(t[0]==="x"||t[0]==="rs"||t[0]==="V"||t[0]==="R"||t[0]==="p"||(t[0]==="r" && !/Omelia|Secundum|Evangel/i.test(t[1]))){ on=0; continue; }
+  if(t[0]==="t"||t[0]==="r"||t[0]==="n") out.push(t);
+ }
+ return idx ? out : null; }
+function sundayMatinsToks(sunDD){ for(const x of temporal(sunDD)){ const t=segTok(x.si,x.blk,"M"); if(t && t.some(k=>k[0]==="r" && /\bLectio\s+(Prima|I)\b/i.test(k[1]))) return {si:x.si, toks:t}; } return null; }
+function sundayHomily(sunDD){ const tp = temporal(sunDD); if(tp.serie){ const sr=serie(tp.serie); if(sr) return {si:sr.si, toks:lessonToks(sr.toks,[7,8,9])}; }
+ const sm = sundayMatinsToks(sunDD); return sm ? {si:sm.si, toks:lessonToks(sm.toks,[7,8,9])} : null; }
+function homilyTransferDay(sunday){ // the vacant feria that takes the Sunday homily, or null
+ const oS = dayOffice(sunday); if(oS.type==="temp") return null;
+ const nm = (oS.f && oS.f.name) || oS.name || "", kS = oS.dd.k;
+ if(/Silvestri/i.test(nm) || (sunday.getMonth()===11 && sunday.getDate()===24)) return null;
+ if(kS===35 && /Petri Mart|Philippi|Crucis|Corone/i.test(nm)) return null;
+ for(let t=1;t<=6;t++){ const d=addD(sunday,t); const ot=dayOffice(d); if(ot.type==="temp") return d; }
+ return null; }
+function sundayHomilyTransfer(items, dd, o, used){
+ if(o.type!=="temp" || dd.dow===0 || dd.paschal || (dd.k>=-3 && dd.k<=7) || (dd.k>=49 && dd.k<=56)) return;
+ if(items.some(x=>x.k==="raw" && x.toks && x.toks.some(t=>t[0]==="r" && /\bLectio\b/i.test(t[1])))) return;
+ const sunday = addD(dd.d, -dd.dow), sunDD = window.ORDO.day(sunday);
+ const at = items.findIndex(x=>x.k==="r" && /Te Deum/i.test(x.la||"")); const put = add => { if(at>=0) items.splice(at,0,...add); else items.push(...add); };
+ const td = homilyTransferDay(sunday);
+ if(td && td.getTime()===dd.d.getTime()){ const h = sundayHomily(sunDD); if(h && h.toks){ used.add(h.si); put([{k:"r", la:"Omelia dominicalis, que propter impedimentum in Dominica non legebatur, infra ebdomadam suam in feria legenda est."},{k:"h",la:"Lectiones",en:"Lessons"},{k:"raw", si:-1, toks:h.toks}]); return; } }
+ const sm = sundayMatinsToks(sunDD); const L = sm && lessonToks(sm.toks,[1,2,3]);
+ if(L){ used.add(sm.si); put([{k:"r", la:"Lectiones feriales ad libitum; qui non habent Biblias possunt repetere per ferias lectiones dominicales."},{k:"h",la:"Lectiones",en:"Lessons"},{k:"raw", si:-1, toks:L}]); }
+}
+
+function ferialResps(items, dd, o){
+ if(o.type!=="temp" || dd.dow===0 || dd.paschal || (dd.k>=-3 && dd.k<=56) || items.some(x=>x.k==="rs") || !items.some(x=>x.k==="h" && x.la==="Lectiones")) return;
+ const sunDD = window.ORDO.day(addD(dd.d,-dd.dow));
+ for(const x of temporal(sunDD)){ const sl = S(x.si,x.blk,"M"); if(sl.resps && sl.resps.length>=3){
+  const noct = (dd.dow-1)%3, rr = [0,1,2].map(j=>sl.resps[(noct*3+j) % sl.resps.length]).filter(Boolean);
+  const li = items.findIndex(x=>x.k==="h" && x.la==="Lectiones");
+  const vv = Array.isArray(sl.vr) ? sl.vr[noct] : sl.vr; const pre = [{k:"r", la:"Versiculus et responsoria de hystoria Dominice, secundum ordinem nocturnorum."}]; if(vv) pre.push({k:"vr", v:vv.v||vv[0], r:vv.r||vv[1]});
+  if(li>=0) items.splice(li-1>=0 && items[li-1].k==="r" ? li-1 : li, 0, ...pre);
+  const at = items.findIndex(x=>x.k==="r" && /Te Deum/i.test(x.la||""));
+  const rs = [{k:"h",la:"Responsoria",en:"Responsories"}].concat(rr.map(r=>({k:"rs",...r})));
+  if(at>=0) items.splice(at,0,...rs); else items.push(...rs);
+  return; } }
+}
+
+// ---------- Te Deum: full text wherever the rubric calls for it, and on Sundays (Humbert, "De Omelia Dominicali": omnibus Dominicis preterquam in Adventu et a Septuagesima usque ad Pascha, nisi Purificatio) and through the Easter octave ----------
+function teDeum(items, dd, o){
+ const has = items.some(x=>(x.k==="p" && x.ids && x.ids.includes("tedeum")) || (x.k==="raw" && x.toks && x.toks.some(t=>t[0]==="p" && t[1]==="tedeum")));
+ if(has) return;
+ let at = -1; items.forEach((x,i)=>{ if(x.k==="r" && /Te Deum/i.test(x.la||"")) at=i; });
+ const lent = dd.k>=-63 && dd.k<0, purif = /Purificatio/i.test((o.f && o.f.name)||"");
+ const sunday = dd.dow===0 && dd.s!=="adv" && (!lent || purif), easter = dd.k>=0 && dd.k<=7;
+ if(at>=0){ items.splice(at+1,0,{k:"p",ids:["tedeum"]}); return; }
+ if(sunday || easter){ items.push({k:"r",la:"Post ultimum responsorium dicitur Te Deum laudamus."},{k:"p",ids:["tedeum"]}); }
+}
+
+// ---------- Preciosa (after Prime), with the gospel or the constitutions and the necrology of the morrow ----------
+const NECRO = {"1-6":"Obiit Frater Raymundus, Ordinis nostri Magister tercius.","1-10":"Obiit Frater Barnabas, Ordinis nostri Magister quintus decimus.","2-4":"Anniversarium Patrum et Matrum.","2-12":"Obiit Frater Iordanis, Ordinis nostri Magister secundus.","3-1":"Obiit Frater Petrus, Ordinis nostri Magister octavus decimus.","3-26":"Obiit Frater Munio, Ordinis nostri Magister septimus.","5-27":"Obiit Frater Bernardus, Ordinis nostri Magister undecimus.","7-5":"Obiit Benedictus Papa, prius Frater Nycholaus, Ordinis nostri Magister nonus.","7-7":"Anniversarium universorum sepultorum in cimiteriis nostris.","7-14":"Obiit Frater Humbertus, Ordinis nostri Magister quintus.","8-5":"Transiit Beatus Dominicus, Ordinis nostri Magister primus.","8-6":"Obiit Frater Hugo, Doctor in Theologia, Ordinis nostri Magister sextus decimus.","8-8":"Obiit Frater Herveus, Doctor in Theologia, Ordinis nostri Magister quartus decimus.","8-12":"Obiit Frater Hemericus, Ordinis nostri Magister duodecimus.","8-27":"Obiit Frater Albertus, Ordinis nostri Magister decimus.","9-5":"Anniversarium Familiarium et Benefactorum.","9-18":"Obiit Dominus Berangarius, Ordinis nostri Magister tercius decimus.","9-28":"Obiit Dominus Geraldus, Ordinis nostri Magister septimus decimus.","10-10":"Anniversarium omnium Fratrum.","11-4":"Obiit Frater Iohannes, Ordinis nostri Magister quartus.","11-22":"Obiit Frater Stephanus, Ordinis nostri Magister octavus.","11-29":"Obiit Frater Iohannes, Ordinis nostri Magister sextus."};
+function preciosaToks(dd, o){
+ const pre = I("ad-preciosa-breviarium"); if(pre<0) return null; const P = SECS[pre].toks;
+ const k = dd.k, m = dd.d.getMonth(), day = dd.d.getDate();
+ const gospelDay = dd.dow===0 || (["feast","octday","octave"].includes(o.type) && (o.rank||0)>=2) || o.type==="defunct" || (m===11 && (day===24 || day===30)) || k===-46 || k===-3 || k===-1 || (k>=0 && k<=7) || (k>=49 && k<=56);
+ const out = P.slice(0,24);
+ out.push(["u","Postea dicto,"],["t"," Iube domne benedicere. "],["r"," Benedictio. "]);
+ if(gospelDay){
+  out.push(["t"," Divinum auxilium maneat semper nobiscum. "],["R"],["t"," Amen. "],["n"]);
+  let g = null;
+  try{ const mt = office(dd, "matutinum"); for(const it of mt.items){ if(g || it.k!=="raw" || !it.toks) continue; const T=it.toks; for(let i=0;i<T.length-1 && !g;i++){ const mm = T[i][0]==="r" && /Secundum\s+[A-Z][a-z]+/.exec(T[i][1]); if(mm && T[i+1][0]==="t" && /^\s*In illo tempore/.test(T[i+1][1]) && /Et reliqua/.test(T[i+1][1])) g=[["r"," "+mm[0]+". "],["t",T[i+1][1].replace(/\s*$/," ")]]; } } }catch(e){}
+  if(g){ out.push(["u","Lectio de evangelio diei."],...g,["t"," Tu autem. "],["n"]); }
+  else out.push(["u","Si evangelium proprium in promptu non habetur, dicatur:"],P[32],P[33],["n"]);
+ } else {
+  out.push(["t"," Regularibus disciplinis instruat nos magister celestis. "],["R"],["t"," Amen. "],["n"],["u","De constitutionibus."],P[36],P[37],["n"]);
+ }
+ const tm = addD(dd.d,1), nec = NECRO[(tm.getMonth()+1)+"-"+tm.getDate()];
+ if(nec) out.push(["u","Obitus vel anniversarium diei crastine:"],["t"," "+nec+" "],["n"]);
+ return out.concat(P.slice(38));
+}
+
+// ---------- private recitation: antiphons not intoned; short conclusions in commemorations ----------
+function shortEnd(la){
+ const rules = [
+  [/\s*Per eu?mdem dominum nostrum Ihesum Christum[\s\S]*$/i, " Per eumdem Christum dominum nostrum. Amen."],
+  [/\s*Per Dominum nostrum Ihesum Christum[\s\S]*$/i, " Per Christum dominum nostrum. Amen."],
+  [/,\s*Dominum nostrum Ihesum Christum filium tuum,?\s*qui tecum[\s\S]*$/i, ", Christum dominum nostrum. Amen."],
+  [/\s*Qui vivis et regnas cum Deo Patre[\s\S]*$/i, " Qui vivis et regnas per omnia secula seculorum. Amen."],
+  [/\s*Qui tecum vivit et regnat[\s\S]*$/i, " Per eumdem Christum dominum nostrum. Amen."]
+ ];
+ for(const [re,rep] of rules){ if(re.test(la)) return la.replace(re, rep); }
+ return la; }
+function privatize(res, opt){
+ if(!res || !res.items) return res; const it = res.items; opt = opt||{};
+ const own = (res.info && (res.info.owner || res.info.o)) || null;
+ const td = !!own && ((own.rank||0)>=5 || (own.type==="temp" && own.dd && [0,39,49,56].includes(own.dd.k)));
+ const keep = new Set();
+ for(let i=0;i<it.length-1;i++){
+  const a=it[i], p=it[i+1];
+  if(a.k!=="a" || p.k!=="p" || !p.ids) continue;
+  if(p.ids[0]==="94" && i>0 && it[i-1].k==="h" && /Invitator/i.test(it[i-1].la||"")) continue; // invitatory
+  const gc = p.ids.includes("benedictus") || p.ids.includes("magnificat");
+  if(gc && (td || /^\s*O /.test(a.la||""))) continue;
+  keep.add(i);
+ }
+ res.items = it.filter((x,i)=>!keep.has(i));
+ // commemorations: only the first and the last prayer have the full conclusion (Little Office: only the last)
+ const its = res.items; its.forEach((x,i)=>{ if(x.k==="tx" && x.lab==="Oratio" && !/(seculorum|nostrum)\.?\s*(Amen\.)?\s*$/i.test(x.la||"")) its[i]=Object.assign({},x,{la:endPer(x.la)}); }); let run=[];
+ const flush = () => { if(run.length>=2){ run.forEach((ix,j)=>{ const last = j===run.length-1, firstLong = j===0 && !opt.parvum; if(!last && !firstLong) its[ix] = Object.assign({}, its[ix], {la: shortEnd(its[ix].la)}); }); } run=[]; };
+ its.forEach((x,i)=>{ if(x.k==="tx" && x.lab==="Oratio") run.push(i); else if(x.k==="p"||x.k==="hy"||x.k==="raw"||(x.k==="vr" && /Benedicamus/.test(x.v||""))) flush(); });
+ flush();
+ return res; }
 function office(dd0, hour){
  const O = window.ORDO, items=[], used=new Set();
  const o = dayOffice(dd0.d), dd = o.dd;
@@ -1034,7 +1245,7 @@ function office(dd0, hour){
   const X = restB ? B : A0; info.owner = X;
   const nmX = X.type==="temp" ? (X.name||X.dd.name) : (X.f? X.f.name : X.name);
   R(t===24 ? "Ad Vesperas de "+nmX+"." : t===25 ? "Ad Vesperas de "+nmX+"; memoria de Sancto Stephano." : "Ad Vesperas psalmi et antiphone de Nativitate Domini (cotidie usque ad Octavas Epyphanie, et in ipsis Octavis); a capitulo de "+nmX+".");
-  TX(PATER_F, "Pater noster, secreto"); TX(AVE_F, "Ave Maria, secreto");
+  TX(PATER_F, "Pater noster, secreto");
   opening(false);
   const natG = S(s46,"main","V2").groups.filter(g=>g.ant && g.ps.length && /^\d/.test(g.ps[0])).slice(0,5);
   const groups = t===24 ? S(s45,"main","V1").groups.filter(g=>g.ps.length).slice(0,5) : natG;
@@ -1093,7 +1304,7 @@ function office(dd0, hour){
   if(plan.rest==="B") R(plan.ps==="B" ? "Ad Vesperas de "+nmB+(plan.memA? "; memoria de "+nmA : "")+"."
     : plan.ant==="Bs" ? "Ad Vesperas psalmi de "+nmA+"; antiphona super psalmos, capitulum et que sequuntur de "+nmB+(plan.memA? "; memoria de "+nmA : "")+"."
     : "Ad Vesperas antiphone et psalmi de "+nmA+"; a capitulo de "+nmB+(plan.memA? "; memoria de "+nmA : "")+".");
-  TX(PATER_F, "Pater noster, secreto"); TX(AVE_F, "Ave Maria, secreto");
+  TX(PATER_F, "Pater noster, secreto");
   opening(dd.laus);
   // psalms + antiphons
   let groups = null;
@@ -1171,7 +1382,7 @@ function office(dd0, hour){
   const hk = {prima:"P",tertia:"T",sexta:"S",nona:"N"}[hour];
   const sid = I({prima:"ad-primam",tertia:"ad-tertiam",sexta:"ad-sextam",nona:"ad-nonam"}[hour]);
   used.add(sid);
-  TX(PATER_F, "Pater noster, secreto"); TX(AVE_F, "Ave Maria, secreto"); if(hour==="prima") TX(CREDO_F(), "Credo, secreto");
+  TX(PATER_F, "Pater noster, secreto"); if(hour==="prima") TX(CREDO_F(), "Credo, secreto");
   opening(dd.laus);
   const hy = TGT[{prima:"iam-lucis",tertia:"nunc-sancte",sexta:"rector-potens",nona:"rerum-deus-tenax"}[hour]];
   const hyF = first(hk,"hymn",srcs);
@@ -1200,9 +1411,9 @@ function office(dd0, hour){
    const pr = first("P","or", isFeast(o)? [{si:I("breviarium-ad-completorium"),blk:"main"}] : L3.concat([{si:I("breviarium-feria-secunda"),blk:"main"}]));
    if(!((o.rank||0)>=4)) R("Preces, ut in Psalterio, nisi in duplicibus.");
    VR("Dominus vobiscum.","Et cum spiritu tuo."); R("Oremus.");
-   TX(pr || "Domine deus omnipotens qui ad principium huius diei nos pervenire fecisti, tua nos hodie salva virtute, ut in hac die ad nullum declinemus peccatum, sed semper ad tuam iusticiam faciendam nostra procedant eloquia, dirigantur cogitationes et opera. Per Dominum.","Oratio",true);
+   TX(fixPer(pr || "Domine deus omnipotens qui ad principium huius diei nos pervenire fecisti, tua nos hodie salva virtute, ut in hac die ad nullum declinemus peccatum, sed semper ad tuam iusticiam faciendam nostra procedant eloquia, dirigantur cogitationes et opera. Per Dominum."),"Oratio",true);
    VR("Benedicamus domino.","Deo gratias.");
-   const pre = I("ad-preciosa-breviarium"); if(pre>=0){ H("Ad Preciosa","In chapter"); items.push({k:"raw", si:pre, toks:SECS[pre].toks}); used.add(pre); }
+   const pre = I("ad-preciosa-breviarium"); const ptk = preciosaToks(dd, o); if(ptk){ H("Ad Preciosa","In chapter"); R("Post Primam, in capitulo vel in choro."); items.push({k:"raw", si:pre, toks:ptk}); used.add(pre); }
   } else { VR("Dominus vobiscum.","Et cum spiritu tuo."); R("Oremus."); const or=collectOf(o, srcs); if(or) TX(fixPer(or),"Oratio",true); conclude(); }
  }
  else if(hour==="completorium"){
@@ -1246,12 +1457,34 @@ function office(dd0, hour){
  }
  else if(hour==="matutinum" && o.type==="bvm"){
   const cg = I("canticum-graduum-breviarium"); if(cg>=0){ used.add(cg); H("Canticum Graduum","Gradual psalms before Matins"); items.push({k:"raw", si:cg, toks:SECS[cg].toks}); }
-  VR("Domine labia mea aperies.","Et os meum annuntiabit laudem tuam."); opening(dd.laus);
+  TX(PATER_F, "Pater noster, secreto"); TX(CREDO_F(), "Credo, secreto"); VR("Domine labia mea aperies.","Et os meum annuntiabit laudem tuam."); opening(dd.laus);
   const si=o.f.si; used.add(si); H("De Beata Virgine in Sabbato","Office of Our Lady on Saturday");
   items.push({k:"raw", si, toks: segTok(si,"main","M")||[]});
  }
+ else if(hour==="matutinum" && /Infra octavam Epiphanie/i.test(o.name||"") && dd.dow!==0){
+  // Humbert, "Per Octavas Epiphanie": Invitatory and hymn of the octave; one antiphon of the feast over its psalms (Ps 86 in place of 94); versicle and three responsories of the feast in order; lessons of the sermons; Te Deum daily
+  TX(PATER_F, "Pater noster, secreto"); TX(CREDO_F(), "Credo, secreto"); VR("Domine labia mea aperies.","Et os meum annuntiabit laudem tuam."); opening(dd.laus);
+  const EP = [{si:48,blk:"main"}], OC = [{si:49,blk:"main"}]; used.add(48); used.add(49);
+  const n = Math.max(1, Math.min(6, dd.d.getDate()-6));
+  R("Per octavas Epiphanie: Invitatorium et ymnus de octava; una antiphona de festo super psalmos festi, loco psalmi Venite dicitur psalmus Fundamenta; versiculus et tria responsoria de hystoria secundum ordinem nocturnorum; Te Deum cotidie.");
+  const inv = first("M","inv",OC); if(inv){ H("Invitatorium","Invitatory"); A(inv); items.push({k:"p",ids:["94"]}); A(inv); }
+  const hy = first("M","hymn",OC); if(hy){ H("Ymnus","Hymn"); items.push({k:"hy",title:hy.title,st:hy.st}); }
+  const eAnts = (first("M","ants",EP)||[]).filter(a=>!isInc(a));
+  const ant = eAnts[(n-1) % Math.max(1,eAnts.length)];
+  const fps = (segTok(48,"main","M")||[]).filter(t=>t[0]==="p" && /^\d/.test(t[1])).map(t=>t[1]==="94"?"86":t[1]);
+  H("Psalmi","Psalms"); single(ant, [fps]);
+  const resps = (first("M","resps",EP)||[]);
+  const noct = (n-1)%3;
+  const vv = (S(48,"main","M").vr||[])[noct]; if(vv) items.push({k:"vr", v:vv.v||vv[0], r:vv.r||vv[1]});
+  const lessT = (segTok(49,"main","M")||[]).length ? null : null;
+  const T49 = SECS[49].toks; const li = T49.findIndex(t=>t[0]==="u" && /repetantur tres lectiones/.test(t[1])); const di = T49.findIndex(t=>t[0]==="r" && /Dominica infra Octavas/.test(t[1]));
+  const lessons = li>=0 ? T49.slice(li+1, di>li?di:T49.length) : [];
+  if(lessons.length){ H("Lectiones","Lessons"); items.push({k:"raw", si:49, toks: lessons}); }
+  if(resps.length){ H("Responsoria","Responsories"); [0,1,2].forEach(j=>{ const r = resps[(noct*3 + j) % resps.length]; if(r) items.push({k:"rs",...r}); }); }
+  R("Te Deum laudamus.");
+ }
  else if(hour==="matutinum" && o.type==="octave"){
-  VR("Domine labia mea aperies.","Et os meum annuntiabit laudem tuam."); opening(dd.laus);
+  TX(PATER_F, "Pater noster, secreto"); TX(CREDO_F(), "Credo, secreto"); VR("Domine labia mea aperies.","Et os meum annuntiabit laudem tuam."); opening(dd.laus);
   const n = o.f.octDay||1;
   R("Infra octavas: Invitatorium et ymnus sicut in die; una antiphona de festo super novem psalmos, prima die post festum prima antiphona nocturni, secunda die secunda, et sic deinceps; versiculus et tria responsoria de festo secundum feriam; Te Deum cotidie.");
   const inv = first("M","inv",srcs); if(inv){ H("Invitatorium","Invitatory"); A(inv); items.push({k:"p",ids:["94"]}); A(inv); }
@@ -1268,7 +1501,7 @@ function office(dd0, hour){
   R("Te Deum laudamus.");
  }
  else if(hour==="matutinum"){
-  VR("Domine labia mea aperies.","Et os meum annuntiabit laudem tuam."); opening(dd.laus);
+  TX(PATER_F, "Pater noster, secreto"); TX(CREDO_F(), "Credo, secreto"); VR("Domine labia mea aperies.","Et os meum annuntiabit laudem tuam."); opening(dd.laus);
   if(isFeast(o) || o.type==="iii"){
    const own = segTok(srcs[0].si,"main","M")||[]; used.add(srcs[0].si);
    const com = srcs[1] ? (segTok(srcs[1].si,"main","M")||[]) : [];
@@ -1280,16 +1513,22 @@ function office(dd0, hour){
     const ant = (first("M","ants",srcs)||first("L","ants",srcs)||[])[0];
     const pf = psalterSec(dd.dow,"M"); const fps = (segTok(pf,"main","M")||[]).filter(t=>t[0]==="p").map(t=>t[1]).slice(0,12);
     H("Psalmi","Psalms"); single(ant, [fps]); used.add(pf);
-   } else if(ownPs>=6){ items.push({k:"raw", si:srcs[0].si, toks:own}); }
+   } else if(ownPs>=6){ const nineL = !dd.paschal; const lsC = ownLect ? lessonsFor(o.f.cat, nineL, o.f.name+" "+(o.f.si!=null?SECS[o.f.si].title:"")) : -1; const full = ownLect && nineL ? completeMatins(own, com, lsC) : own; if(full!==own){ if(lsC>=0) used.add(lsC); if(srcs[1]) used.add(srcs[1].si); } items.push({k:"raw", si:srcs[0].si, toks:full}); }
    else {
     if(own.length){ H("Propria festi","Proper"); items.push({k:"raw", si:srcs[0].si, toks:own}); }
     if(com.length){ used.add(srcs[1].si); H("De Communi","From the Common"); items.push({k:"raw", si:srcs[1].si, toks:com}); }
+   }
+   if(ownLect && o.type!=="iii" && !dd.paschal && !(ownPs>=6)){ // proper gives only some lessons: supply the others from the Common
+    const have = new Set(); items.forEach(x=>{ if(x.k==="raw"&&x.toks) x.toks.forEach(t=>{ const m=t[0]==="r"&&/\bLectio\s+([A-Za-z]+)\b/i.exec(t[1]); if(m&&ROMN[m[1].toLowerCase()]) have.add(ROMN[m[1].toLowerCase()]); if(t[0]==="r"&&/^\s*Omelia/i.test(t[1])) have.add(7); }); });
+    const miss=[1,2,3,4,5,6,7,8,9].filter(n=>!have.has(n));
+    const lsC = lessonsFor(o.f.cat, true, o.f.name+" "+(o.f.si!=null?SECS[o.f.si].title:""));
+    if(miss.length && lsC>=0){ const L=lessonsSplit(lsC); const toks=[].concat(...miss.map(n=>L[n]||[])); if(toks.length){ used.add(lsC); H("Lectiones de Communi","Lessons from the Common"); items.push({k:"raw", si:lsC, toks}); } }
    }
    if(!ownLect){ const nine = o.type!=="iii" && !dd.paschal; const ls = lessonsFor(o.f.cat, nine, o.f.name+" "+(o.f.si!=null?SECS[o.f.si].title:"")); if(ls>=0){ used.add(ls); H(nine?"Lectiones de Communi (novem)":"Lectiones de Communi (tres)","Lessons from the Common"); items.push({k:"raw", si:ls, toks:SECS[ls].toks}); } }
    if(o.rank>=2 && !(dd.k>=-63 && dd.k<0)) R("Post ultimum responsorium dicitur Te Deum laudamus.");
   } else {
    let ownSrc=null; const kk = dd.k, need = (dd.dow===0 && !(kk>=0&&kk<7) && dd.s!=="pent") ? 9 : 3;
-   for(const x of srcs){ const t=segTok(x.si,x.blk,"M"); if(t && t.filter(k=>k[0]==="p").length>=need){ ownSrc={...x,toks:t}; break; } }
+   for(const x of srcs){ if(dd.dow!==0 && x.week && x.blk==="main") continue; const t=segTok(x.si,x.blk,"M"); if(t && t.filter(k=>k[0]==="p").length>=need){ ownSrc={...x,toks:t}; break; } }
    if(ownSrc){ used.add(ownSrc.si); items.push({k:"raw", si:ownSrc.si, toks:ownSrc.toks}); }
    else {
     const ps = psalterSec(dd.dow,"M"); used.add(ps);
@@ -1297,7 +1536,7 @@ function office(dd0, hour){
     if(inv){ H("Invitatorium","Invitatory"); A(inv); items.push({k:"p",ids:["94"]}); A(inv); }
     const hy = first("M","hymn",srcs); if(hy){ H("Ymnus","Hymn"); items.push({k:"hy",title:hy.title,st:hy.st}); }
     H("Psalmi","Psalms"); items.push({k:"raw", si:ps, toks: segTok(ps,"main","M")||[]});
-    for(const x of srcs){ const t=segTok(x.si,x.blk,"M"); if(t && t.some(k=>k[0]==="r" && /Lectio/i.test(k[1]))){ used.add(x.si); H("Lectiones","Lessons"); items.push({k:"raw", si:x.si, toks:t}); break; } }
+    for(const x of srcs){ if(dd.dow!==0 && x.week && x.blk==="main") continue; const t=segTok(x.si,x.blk,"M"); if(t && t.some(k=>k[0]==="r" && /Lectio/i.test(k[1]))){ used.add(x.si); H("Lectiones","Lessons"); items.push({k:"raw", si:x.si, toks:t}); break; } }
     if(dd.dow===0 && sr){ used.add(sr.si); H("In tercio nocturno: Evangelium et omelia","Third nocturn"); items.push({k:"raw", si:sr.si, toks:sr.toks.filter(t=>!(t[0]==="r"&&/Ad (Ben|Mag)/.test(t[1])))}); }
    }
   }
@@ -1311,11 +1550,14 @@ function office(dd0, hour){
   const oi = items.findIndex(x=>x.k==="tx" && x.lab==="Oratio");
   if(oi>=0 && orx) items[oi].la = fixPer(orx);
  }
+ if(hour==="matutinum"){ sundayHomilyTransfer(items, dd, o, used); ferialResps(items, dd, o); }
+ addBlessings(items, dd, hour, used);
+ if(hour==="matutinum" && !["bvm","defunct"].includes(o.type)) teDeum(items, dd, o);
  // Office of the Dead and Office of Our Lady are distinct offices (see officeDefunct, officeParvum); here only a pointer on All Souls
  if(keyOf(dd.d)==="11-01" && hour==="vesperae") R("Post Vesperas Omnium Sanctorum dicantur Vespere Defunctorum: vide Officium Defunctorum.");
  return {items, used:[...used].map(i=>SECS[i]&&SECS[i].title).filter(Boolean), info};
 }
 function describe(d){ const o = dayOffice(d); if(xmasWin(d)) return {o, mems: xmasMemList("L", d, o, null, false).map(m=>m.title.replace(/^De (Sancto |Sanctis |Beato )?/,"").replace(/^Beata Virgine$/,"Beata Virgo").replace(/^Nativitate Domini$/,"Nativitas Domini"))}; const ms = orderMems(o.mems.concat(standing(o,"L"))).map(m=> m.kind==="feast"||m.kind==="octave" ? (m.kind==="octave"?"Octava: ":"")+m.f.name : ({sunday:"Dominica",tempore:"De tempore",bvm:"Beata Virgo",cross:"Crux",dominic:"Beatus Dominicus"})[m.kind]); return {o, mems: ms}; }
 
-return {_seg:seg, _S:S, _I:I, _temporal:temporal, load, memoDump:()=>({memo:MEMO, added:MEMO_NEW}), office, officeParvum, officeDefunct, parvumIntermissio, defIntermissio, setDefunct, DEF_OR, describe, dayOffice, setOptions, setChurch, fullOf, fullVR, PS:()=>PS, TGT:()=>TGT, fullAnt, isInc, SECS:()=>SECS, KAL:()=>KAL, resolveLink, kalItems};
+return {_seg:seg, _S:S, _I:I, _temporal:temporal, load, memoDump:()=>({memo:MEMO, added:MEMO_NEW}), office:(d,h)=>privatize(office(d,h)), officeParvum:(d,h)=>privatize(officeParvum(d,h),{parvum:true}), officeDefunct:(d,h)=>privatize(officeDefunct(d,h)), parvumIntermissio, defIntermissio, setDefunct, DEF_OR, describe, dayOffice, setOptions, setChurch, fullOf, fullVR, PS:()=>PS, TGT:()=>TGT, fullAnt, isInc, SECS:()=>SECS, KAL:()=>KAL, resolveLink, kalItems};
 })();
