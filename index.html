@@ -64,7 +64,7 @@ main{padding-block:8px 48px}
 .folio:before,.folio:after{content:"";position:absolute;top:14px;bottom:14px;width:5px;border-left:1px solid var(--red);border-right:1px solid var(--red);opacity:.55}
 .folio:before{left:clamp(6px,2vw,24px)}.folio:after{right:clamp(6px,2vw,24px)}
 .rhead{display:flex;justify-content:space-between;gap:12px;color:var(--red);font-variant:small-caps;font-size:15px;border-bottom:1px solid var(--gold);padding-bottom:6px;margin-bottom:18px}
-.hourtitle{display:flex;gap:16px;align-items:center;margin:0 0 18px}
+.hourtitle{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
 .gold{flex:none;width:clamp(64px,9vw,88px);aspect-ratio:1;display:grid;place-items:center;font:clamp(40px,6vw,58px)/1 "Uncial Antiqua",serif;color:var(--blue);
 background:radial-gradient(circle at 30% 25%,#fff3c4 0,#e8c25a 28%,#b8862a 70%,#8a6118 100%);border:2px solid var(--red);outline:1px solid var(--gold);outline-offset:3px;box-shadow:inset 0 0 0 3px #f6e3a3aa}
 .gold i{font-style:normal;text-shadow:1px 1px 0 #fff8,-1px -1px 0 #0003}
@@ -79,6 +79,8 @@ background:radial-gradient(circle at 30% 25%,#fff3c4 0,#e8c25a 28%,#b8862a 70%,#
 .rub{color:var(--red);font-style:italic;font-size:15px;margin:14px 0 4px}
 .rub .la{color:var(--red)}
 .norub .rub{display:none}
+.whybtn{font:italic 12px/1 Cardo,serif;font-variant:normal;color:var(--soft);background:transparent;border:1px solid var(--line);border-radius:10px;padding:2px 7px;margin-left:10px;cursor:pointer;vertical-align:middle;letter-spacing:0}.whybtn:hover{color:var(--red);border-color:var(--red)}.whyout{display:block;font:italic 14px/1.45 Cardo,serif;font-variant:normal;color:var(--ink);background:rgba(0,0,0,.03);border-left:2px solid var(--red);padding:6px 10px;margin:8px 0 0;letter-spacing:0;text-transform:none}.whybtn+.pgbtn{margin-left:6px}
+.pgbtn{font:600 12px/1 Cardo,serif;font-variant:normal;color:var(--soft);background:transparent;border:1px solid var(--line);border-radius:10px;padding:2px 7px;margin-left:10px;cursor:pointer;vertical-align:middle;letter-spacing:0}.pgbtn:hover{color:var(--red);border-color:var(--red)}.pgout{font:italic 13px Cardo,serif;font-variant:normal;color:var(--soft);margin-left:8px;letter-spacing:0}.hourtitle .pgbtn{align-self:center}
 .sec{font-variant:small-caps;color:var(--red);font-size:18px;letter-spacing:.03em;margin:26px 0 6px;border-top:1px solid var(--line);padding-top:12px}
 .sec .en{font-variant:normal}
 .vr{margin:3px 0}
@@ -225,7 +227,7 @@ footer{color:var(--soft);font-size:14px;padding:24px 0 40px;text-align:center}
   </div>
   <article class="folio" id="folio" aria-live="polite"></article>
   <div class="legend">
-   <span>Every antiphon is given in full before and after its psalms. Red: rubrics; red italic: Humbert's instructions (hide with Rubricæ).</span>
+   <span>Private recitation: antiphons are said after their psalms (before as well only for the Benedictus and Magnificat on totum duplex feasts and the O antiphons). “p.” gives the page in Liang's printed edition; “quare?” explains the choice of text. Red: rubrics; red italic: Humbert's instructions (hide with Rubricæ).</span>
   </div>
  </section>
  <section id="v-calendarium" hidden>

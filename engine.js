@@ -1079,9 +1079,9 @@ function sundayHomilyTransfer(items, dd, o, used){
  const sunday = addD(dd.d, -dd.dow), sunDD = window.ORDO.day(sunday);
  const at = items.findIndex(x=>x.k==="r" && /Te Deum/i.test(x.la||"")); const put = add => { if(at>=0) items.splice(at,0,...add); else items.push(...add); };
  const td = homilyTransferDay(sunday);
- if(td && td.getTime()===dd.d.getTime()){ const h = sundayHomily(sunDD); if(h && h.toks){ used.add(h.si); put([{k:"r", la:"Omelia dominicalis, que propter impedimentum in Dominica non legebatur, infra ebdomadam suam in feria legenda est."},{k:"h",la:"Lectiones",en:"Lessons"},{k:"raw", si:-1, toks:h.toks}]); return; } }
+ if(td && td.getTime()===dd.d.getTime()){ const h = sundayHomily(sunDD); if(h && h.toks){ used.add(h.si); put([{k:"h",la:"Lectiones",en:"Lessons"},{k:"r", la:"Omelia dominicalis, que propter impedimentum in Dominica non legebatur, infra ebdomadam suam in feria legenda est."},{k:"raw", si:-1, toks:h.toks}]); return; } }
  const sm = sundayMatinsToks(sunDD); const L = sm && lessonToks(sm.toks,[1,2,3]);
- if(L){ used.add(sm.si); put([{k:"r", la:"Lectiones feriales ad libitum; qui non habent Biblias possunt repetere per ferias lectiones dominicales."},{k:"h",la:"Lectiones",en:"Lessons"},{k:"raw", si:-1, toks:L}]); }
+ if(L){ used.add(sm.si); put([{k:"h",la:"Lectiones",en:"Lessons"},{k:"r", la:"Lectiones feriales ad libitum; qui non habent Biblias possunt repetere per ferias lectiones dominicales."},{k:"raw", si:-1, toks:L}]); }
 }
 
 function ferialResps(items, dd, o){
@@ -1165,14 +1165,19 @@ function privatize(res, opt){
 function office(dd0, hour){
  const O = window.ORDO, items=[], used=new Set();
  const o = dayOffice(dd0.d), dd = o.dd;
+ let CUR=null; const tag = (x,h,key,list) => { const pos=list.indexOf(x); CUR={si:x.si, t:(SECS[x.si]||{}).title||"", kind: x.common?"common":x.vigil?"vigil":x.week?"week":(o.f && x.si===o.f.si)?"proper":"temporal", key, h, fallback: pos>0, first:(list[0] && SECS[list[0].si] ? SECS[list[0].si].title : "")}; };
+ const KEYK = {hymn:["hy"], cap:["tx"], capR:["rs"], vr:["vr"], ants:["a","p"], cant:["a","p"], or:["tx"], resps:["rs"], inv:["a","p"], ps:["a","p"]};
+ const CSTART = SECS.findIndex(x=>/^In Communi/i.test(x.title||""));
+ const rawSrc = si => { const tt=(SECS[si]||{}).title||""; return {si, t:tt, kind: (si<30 || /^(Ante Completorium|Ad Confiteor|Ad Completorium|Ad Preciosa|Antiphone De Beata)/i.test(tt)) ? "ordinary" : (o.f && si===o.f.si) ? "proper" : (/Communi/i.test(tt) || (CSTART>=0 && si>=CSTART && si<=CSTART+40 && /Lectionum|Communi|Unius|Plurimorum/i.test(tt))) ? "common" : (/ad (Matutinas|Laudes|Vesperas)$|^Ad (Primam|Tertiam|Sextam|Nonam|Completorium)$/i.test(tt) && si<20) ? "psalter" : "temporal", key:"office", fallback:false, first:""}; };
+ items.push = function(...a){ a.forEach(x=>{ if(!x || typeof x!=="object" || x.src || x.k==="h") return; if(x.k==="raw" && x.si>=0){ x.src=rawSrc(x.si); return; } if(CUR && (KEYK[CUR.key]||[]).includes(x.k)) x.src=CUR; }); return Array.prototype.push.apply(this,a); };
  EVE = hour==="vesperae" ? dd.d : null;
  const H = (la,en)=>items.push({k:"h",la,en}), R=(la)=>items.push({k:"r",la}), A=(la)=>items.push({k:"a",la}), TX=(la,lab,ini)=>items.push({k:"tx",la,lab,ini}), VR=(v,r)=>items.push({k:"vr",v,r}), HOLE=la=>items.push({k:"hole",la});
- const first = (h, key, list) => { for(const x of list){ const sl=S(x.si,x.blk,h); const v=sl[key]; if(v && (!Array.isArray(v)||v.length)){ used.add(x.si); return v; } } return null; };
- const anyOr = list => { for(const x of list){ for(const h of ["V1","L","M","V2","T","P"]){ const v=S(x.si,x.blk,h).or; if(v){ used.add(x.si); return v; } } for(const h of ["V1","L","M","V2"]){ const v=S(x.si,"main",h).or; if(v){used.add(x.si); return v;} } } return null; };
+ const first = (h, key, list) => { for(const x of list){ const sl=S(x.si,x.blk,h); const v=sl[key]; if(v && (!Array.isArray(v)||v.length)){ used.add(x.si); tag(x,h,key,list); return v; } } return null; };
+ const anyOr = list => { for(const x of list){ for(const h of ["V1","L","M","V2","T","P"]){ const v=S(x.si,x.blk,h).or; if(v){ used.add(x.si); tag(x,h,"or",list); return v; } } for(const h of ["V1","L","M","V2"]){ const v=S(x.si,"main",h).or; if(v){used.add(x.si); return v;} } } return null; };
  const psalmody = groups => groups.forEach(g=>{ const ant=g.ant||null; if(ant) A(ant); items.push({k:"p", ids:expandGroup(g.ps)}); if(ant) A(ant); });
  const single = (ant, ps) => { if(ant) A(ant); items.push({k:"p", ids:expandGroup([].concat(...ps.map(p=>[].concat(p))))}); if(ant) A(ant); };
  const opening = (laus) => { VR("Deus in adiutorium meum intende.","Domine ad adiuvandum me festina."); TX("Gloria Patri, et Filio, et Spiritui Sancto. Sicut erat in principio, et nunc, et semper, et in secula seculorum. Amen. "+(laus?"Laus tibi domine rex eterne glorie.":"Alleluya.")); };
- const capBlock = (h, list, resp) => { let cap=first(h,"cap",list); const cr=resp? first(h,"capR",list) : null; if(cap && isInc(cap)) cap = fullText(cap.replace(/\.$/,"")); if(cap){ H("Capitulum","Chapter"); TX(cap+" ℟. Deo gratias.",null,true); } if(cr) items.push({k:"rs", ...cr}); return !!cap; };
+ const capBlock = (h, list, resp) => { let cap=first(h,"cap",list); if(cap && isInc(cap)) cap = fullText(cap.replace(/\.$/,"")); if(cap){ H("Capitulum","Chapter"); TX(cap+" ℟. Deo gratias.",null,true); } const cr=resp? first(h,"capR",list) : null; if(cr) items.push({k:"rs", ...cr}); return !!cap; };
  const hymnBlock = (h, list) => { const hy=first(h,"hymn",list); if(hy){ H("Ymnus","Hymn"); items.push({k:"hy", title:hy.title, st:hy.st}); } return !!hy; };
  const vrBlock = (h, list) => { const v=first(h,"vr",list); if(v) VR(v.v, v.r||""); return !!v; };
  const fixPer = s => endPer(isInc(s)? (fullOf(s,"or")||s) : s);
@@ -1204,7 +1209,7 @@ function office(dd0, hour){
   if(L.vr) VR(L.vr.v, L.vr.r||""); else { const v=fullVR("Elegit eam deus"); VR(v.v, v.r); }
   H("Ad Benedictus","Benedictus"); const ben = (o.alt && bvmAlt(si,"Ave stella matutina")) || L.cant;
   if(ben){ A(ben); items.push({k:"p",ids:["benedictus"]}); A(ben); } else items.push({k:"p",ids:["benedictus"]});
-  VR("Dominus vobiscum.","Et cum spiritu tuo."); R("Oremus."); const or=collectOf(o, srcs); if(or) TX(fixPer(or),"Oratio",true);
+  VR("Dominus vobiscum.","Et cum spiritu tuo."); R("Oremus."); const or=collectOf(o, srcs); if(or && srcs[0]) CUR=Object.assign(rawSrc(srcs[0].si),{key:"or"}); if(or) TX(fixPer(or),"Oratio",true);
   mems(o.mems.concat(standing(o,"L")), "L", {dd, paschal:dd.paschal, thomasDay: (o.f && /Thome Apostoli/.test(o.f.name||"") && dd.d.getMonth()===11) ? (o.f.translated ? "trans" : "own") : null}); conclude();
  }
  else if(hour==="laudes"){
@@ -1218,7 +1223,7 @@ function office(dd0, hour){
    hymnBlock("L", srcs); vrBlock("L", srcs);
    H("Ad Benedictus","Benedictus"); const ben = first("L","cant",srcs);
    if(ben){ A(ben); items.push({k:"p",ids:["benedictus"]}); A(ben); } else items.push({k:"p",ids:["benedictus"]});
-   VR("Dominus vobiscum.","Et cum spiritu tuo."); R("Oremus."); const or=collectOf(o, srcs); if(or) TX(fixPer(or),"Oratio",true);
+   VR("Dominus vobiscum.","Et cum spiritu tuo."); R("Oremus."); const or=collectOf(o, srcs); if(or && srcs[0]) CUR=Object.assign(rawSrc(srcs[0].si),{key:"or"}); if(or) TX(fixPer(or),"Oratio",true);
   } else {
    const festal = dd.dow===0;
    const pL = festal ? {groups: SUN.map(ps=>({ant:null, ps})), cant:null} : psalterLauds(dd.dow);
@@ -1233,7 +1238,7 @@ function office(dd0, hour){
    H("Ad Benedictus","Benedictus");
    const ben = (dd.dow===0 && sr && sr.ben) || first("L","cant",srcs) || pL.cant;
    if(ben){ A(ben); items.push({k:"p",ids:["benedictus"]}); A(ben); } else items.push({k:"p",ids:["benedictus"]});
-   VR("Dominus vobiscum.","Et cum spiritu tuo."); R("Oremus."); const or=collectOf(o, srcs); if(or) TX(fixPer(or),"Oratio",true); else HOLE("Oratio non inventa.");
+   VR("Dominus vobiscum.","Et cum spiritu tuo."); R("Oremus."); const or=collectOf(o, srcs); if(or && srcs[0]) CUR=Object.assign(rawSrc(srcs[0].si),{key:"or"}); if(or) TX(fixPer(or),"Oratio",true); else HOLE("Oratio non inventa.");
   }
   mems(o.mems.concat(standing(o,"L")), "L", {dd, paschal:dd.paschal, thomasDay: (o.f && /Thome Apostoli/.test(o.f.name||"") && dd.d.getMonth()===11) ? (o.f.translated ? "trans" : "own") : null});
   conclude();
@@ -1355,7 +1360,7 @@ function office(dd0, hour){
   if(!mag && (a==="fer")) mag = psalterVesp(dd.dow).cant;
   if(mag){ A(mag); items.push({k:"p",ids:["magnificat"]}); A(mag); } else items.push({k:"p",ids:["magnificat"]});
   VR("Dominus vobiscum.","Et cum spiritu tuo."); R("Oremus.");
-  const or = plan.rest==="B" ? collectOf(B, Bsrc) : collectOf(A0, Asrc);
+  const or = plan.rest==="B" ? collectOf(B, Bsrc) : collectOf(A0, Asrc); { const sl0 = plan.rest==="B" ? Bsrc : Asrc; if(or && sl0 && sl0[0]) CUR=Object.assign(rawSrc(sl0[0].si),{key:"or"}); }
   if(or) TX(fixPer(or),"Oratio",true); else HOLE("Oratio non inventa.");
   // memorials
   const ml = [];
@@ -1414,7 +1419,7 @@ function office(dd0, hour){
    TX(fixPer(pr || "Domine deus omnipotens qui ad principium huius diei nos pervenire fecisti, tua nos hodie salva virtute, ut in hac die ad nullum declinemus peccatum, sed semper ad tuam iusticiam faciendam nostra procedant eloquia, dirigantur cogitationes et opera. Per Dominum."),"Oratio",true);
    VR("Benedicamus domino.","Deo gratias.");
    const pre = I("ad-preciosa-breviarium"); const ptk = preciosaToks(dd, o); if(ptk){ H("Ad Preciosa","In chapter"); R("Post Primam, in capitulo vel in choro."); items.push({k:"raw", si:pre, toks:ptk}); used.add(pre); }
-  } else { VR("Dominus vobiscum.","Et cum spiritu tuo."); R("Oremus."); const or=collectOf(o, srcs); if(or) TX(fixPer(or),"Oratio",true); conclude(); }
+  } else { VR("Dominus vobiscum.","Et cum spiritu tuo."); R("Oremus."); const or=collectOf(o, srcs); if(or && srcs[0]) CUR=Object.assign(rawSrc(srcs[0].si),{key:"or"}); if(or) TX(fixPer(or),"Oratio",true); conclude(); }
  }
  else if(hour==="completorium"){
   // Compline belongs to whoever had Vespers
