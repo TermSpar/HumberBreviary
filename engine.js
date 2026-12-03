@@ -105,6 +105,7 @@ function seg(si){
    if(m && si>=38 && si<=111){ blk = DOWN[m[1]]; out[blk]=out[blk]||{}; seenM=false; cur = "M"; }
    const h = hourOf(txt, cur, seenM); if(h!==cur){ cur=h; } if(cur==="M") seenM=true;
   } else if(t[0]==="u" && /^\s*Sabbato vero precedenti ad Vesperas/i.test(t[1])) cur="V1";
+  else if(t[0]==="u" && /^\s*In Laudibus\b/i.test(t[1]) && cur==="M") cur="L";
   push(t);
  });
  if(/^In Vigilia/i.test(s.title) && out.main.V2){ out.main.V1 = (out.main.V1||[]).concat(out.main.V2); }
@@ -135,6 +136,7 @@ function slots(toks, si, h){
   if(mode==="lect"){ r.lessons.push({lab:r._ll||"Lectio", s:x}); mode=""; return; }
   if(mode==="inv"){ if(!r.inv) r.inv=x; mode=""; return; }
   if(mode==="Rskip"){ mode=""; return; }
+  if(mode==="Vu"){ const f=fullVR(x); if(f.r && !r.vr) r.vr={v:f.v, r:f.r, full:true}; mode=""; return; }
   if(mode==="V"){ v = {v:x}; mode="VR"; if(isInc(x)){ const f=fullVR(x); if(f.v.length>x.length || f.r){ v={v:f.v, r:f.r, full:true}; if(little && !r.vr && f.r) r.vr = v; } } return; }
   if(mode==="R"){ if(v){ v.r=x; if(!r.vr && (r.hymn||!r.cap||little)) r.vr=v; v=null; } mode=""; return; }
   if(mode==="capR"){ if(!r.capR){ const o=fullOf(x,"rs",si); if(o) r.capR=o; } mode=""; return; }
@@ -144,6 +146,7 @@ function slots(toks, si, h){
   const k=t[0];
   if(k!=="t" && k!=="x" && k!=="l") prevK=k;
   if(k==="t"){
+   if(/^[A-Z]$/.test(t[1].trim())){ const nx=toks[toks.indexOf(t)+1]; if(nx && nx[0]==="u") continue; } // initial letter of a following rubric
    // a collect written straight after the Magnificat/Benedictus antiphon (vigil sections) is not part of the antiphon
    if(mode==="cant" && buf.trim() && /[.!?]\s*$/.test(buf) && t[1].trim().length>40 && /^[A-Z]/.test(t[1].trim())){ flush(); mode="or"; }
    buf += t[1]; if(t[1].trim()) prevK="t"; continue; }
@@ -178,7 +181,10 @@ function slots(toks, si, h){
    if(mode==="inv" && tg.k==="i"){ r.inv=tg.s; mode=""; continue; }
    continue;
   }
-  if(k==="n"||k==="u"){ if(mode==="capdone"&&k==="u") {} continue; }
+  if(k==="u"){ const U=String(t[1]).trim(); // a rubric that names the next item ("...et capitulo, [link] et ymno, [link] et ℣. Elevata.")
+   const nx = toks[toks.indexOf(t)+1]||[];
+   if(nx[0]==="l" && /capitul\w*[,.]?$/i.test(U) && !r.cap) mode="cap"; else if(nx[0]==="l" && /ymn\w*[,.]?$/i.test(U) && !r.hymn) mode="hymn"; else if(nx[0]==="t" && /\bet\s*℣\s*\.?$/.test(U) && !r.vr) mode="Vu"; continue; }
+  if(k==="n"){ continue; }
  }
  flush();
  r.groups = r.groups.filter(g=>g.ps.length || g.ant);
@@ -943,7 +949,7 @@ function orderMems(list, dd){ return list.map((m,i)=>({m, i, o: m.yields ? -10 :
 
 // ---------- sources for an office ----------
 function vigilSec(f){ if(f.si==null) return -1; const w=words(SECS[f.si].title); for(let i=132;i<=278;i++){ const t=SECS[i].title; if(!/Vigilia/i.test(t)) continue; const tw=words(t).filter(x=>x!=="vigilia"); const hit=w.filter(x=>tw.includes(x)).length; if(hit>=Math.max(1, w.length<=2? w.length : w.length-1) && tw.length<=w.length+1) return i; } return -1; }
-function feastSources(f, paschal, v1){ const L=[]; if(v1){ const vg=vigilSec(f); if(vg>=0) L.push({si:vg, blk:"main", vigil:true}); } if(f.si!=null) L.push({si:f.si, blk:"main"}); const c=communeFor(f.cat, paschal); if(c>=0) L.push({si:c, blk:"main", common:true}); return L; }
+function feastSources(f, paschal, v1){ const L=[]; if(v1){ const vg=vigilSec(f); if(vg>=0) L.push({si:vg, blk:"main", vigil:true}); } if(f.si!=null) L.push({si:f.si, blk:"main"}); const c=communeFor(f.cat, paschal); if(c>=0) L.push({si:c, blk:"main", common:true}); if(paschal){ const c2=communeFor(f.cat, false); if(c2>=0 && c2!==c) L.push({si:c2, blk:"main", common:true, alt:true}); } return L; }
 function sourcesOf(o, v1){ if(o.type==="bvm") return [{si:o.f.si, blk:"main"}]; if(o.type==="defunct") return [{si:o.f.si, blk:"main"}].concat(temporal(o.dd)); if(o.f && (o.type==="feast"||o.type==="octday"||o.type==="octave"||o.type==="iii")) return feastSources(o.f, o.paschal, v1); const L = temporal(o.dd); if(v1 && o.type==="temp" && o.xt){ const vg = {39:"in-vigilia-ascensionis-breviarium", 49:"in-vigilia-pentecostes-breviarium"}[o.dd.k]; const vi = vg ? I(vg) : -1; if(vi>=0 && seg(vi).main.V1) return [{si:vi, blk:"main"}].concat(L); } return L; }
 function bvmAlt(si, start){ for(const t of SECS[si].toks){ if(t[0]==="t" && fold(t[1]).startsWith(fold(start))) return t[1].trim(); } return null; }
 const TOTDUP_V1 = ["112","116","145","146","147"];
@@ -1064,6 +1070,16 @@ function lessonToks(T, nums){ const out=[]; let on=0, idx=0;
  }
  return idx ? out : null; }
 function sundayMatinsToks(sunDD){ for(const x of temporal(sunDD)){ const t=segTok(x.si,x.blk,"M"); if(t && t.some(k=>k[0]==="r" && /\bLectio\s+(Prima|I)\b/i.test(k[1]))) return {si:x.si, toks:t}; } return null; }
+function lentFer(list){ // seasonal frame (chapter, hymn, versicle) for ferias whose own week supplies none
+ const L=list||[], has=(a,b)=>{ const x=I(a), y=I(b); return x>=0 && y>=0 && L.some(s=>s.si>=x && s.si<=y); }, one=id=>{ const x=I(id); return x>=0 ? [{si:x, blk:"main"}] : []; };
+ if(has("breviarium-dominica-secunda-sabbato-precedenti","breviarium-dominica-quarta-sabbato-precedenti")) return one("breviarium-dominica-prima-in-adventu-domini-sabbato-precedenti");
+ if(has("breviarium-dominica-prima-in-quadragesima-sabbato-precedenti","breviarium-dominica-quarta-in-quadragesima-sabbato-precedenti")) return one("breviarium-dominica-prima-in-quadragesima-sabbato-precedenti");
+ if(has("breviarium-dominica-in-ramis-palmarum-sabbato-precedenti","breviarium-dominica-in-ramis-palmarum-sabbato-precedenti")) return one("breviarium-dominica-in-passione-sabbato-precedenti");
+ if(has("dominica-prima-post-octavas-pasche-sabbato-precedenti-breviarium","dominica-quarta-post-octavas-pasche-sabbato-precedenti-breviarium")) return one("dominica-in-octavis-pasche-sabbato-precedenti-breviarium");
+ if(has("dominica-infra-octavas-breviarium","in-octava-ascensionis-breviarium")) return one("in-die-ascensionis-domini-breviarium");
+ if(has("in-die-pentecostes-breviarium","in-die-pentecostes-breviarium")) return one("in-vigilia-pentecostes-breviarium");
+ if(has("breviarium-feria-quarta-in-capite-ieiunii","breviarium-feria-quarta-in-capite-ieiunii")) return one("breviarium-ad-completorium");
+ return []; }
 function sundayHomily(sunDD){ const tp = temporal(sunDD); if(tp.serie){ const sr=serie(tp.serie); if(sr) return {si:sr.si, toks:lessonToks(sr.toks,[7,8,9])}; }
  const sm = sundayMatinsToks(sunDD); return sm ? {si:sm.si, toks:lessonToks(sm.toks,[7,8,9])} : null; }
 function homilyTransferDay(sunday){ // the vacant feria that takes the Sunday homily, or null
@@ -1179,7 +1195,7 @@ function office(dd0, hour){
  const opening = (laus) => { VR("Deus in adiutorium meum intende.","Domine ad adiuvandum me festina."); TX("Gloria Patri, et Filio, et Spiritui Sancto. Sicut erat in principio, et nunc, et semper, et in secula seculorum. Amen. "+(laus?"Laus tibi domine rex eterne glorie.":"Alleluya.")); };
  const capBlock = (h, list, resp) => { let cap=first(h,"cap",list); if(cap && isInc(cap)) cap = fullText(cap.replace(/\.$/,"")); if(cap){ H("Capitulum","Chapter"); TX(cap+" ℟. Deo gratias.",null,true); } const cr=resp? first(h,"capR",list) : null; if(cr) items.push({k:"rs", ...cr}); return !!cap; };
  const hymnBlock = (h, list) => { const hy=first(h,"hymn",list); if(hy){ H("Ymnus","Hymn"); items.push({k:"hy", title:hy.title, st:hy.st}); } return !!hy; };
- const vrBlock = (h, list) => { const v=first(h,"vr",list); if(v) VR(v.v, v.r||""); return !!v; };
+ const vrBlock = (h, list) => { const v=first(h,"vr",list); if(v){ const alt = dd.paschal && (list||[]).some(x=>x.alt && CUR && x.si===CUR.si); const al = s => /allelu/i.test(s) ? s : String(s).replace(/[.,;:]?\s*$/," alleluya."); VR(alt? al(v.v) : v.v, alt && v.r ? al(v.r) : (v.r||"")); } return !!v; };
  const fixPer = s => endPer(isInc(s)? (fullOf(s,"or")||s) : s);
  const renderMem = ms => { if(!ms.length) return; H("Memorie","Commemorations"); ms.forEach(m=>{ R(m.title+"."); if(m.ant) A(fullAnt(m.ant)); const v = m.vr || (m.v? {v:m.v, r:m.r} : null) || (m.title==="De Beata Virgine" ? (()=>{ const b=memoria({kind:"bvm"}, "L", {dd}); return b && b.v ? {v:b.v, r:b.r} : null; })() : null); if(v && v.v) VR(v.v, v.r||""); if(m.or){ R("Oremus."); TX(fixPer(m.or),"Oratio"); } }); };
  const mems = (list, hour, ctx) => { if(hour==="L" && xmasWin(dd.d)) { renderMem(xmasMemList("L", dd.d, o, null, false)); return; } const own = o.f && o.type!=="temp" ? o.f.name : null; list = list.filter(m=>m.yields || !(m.kind==="octave" && m.f && (m.f.name===own || (m.ownerName && m.f.name===m.ownerName)))); const assum = n => /Assumptio/i.test(n||""); if((o.f && assum(o.f.name) && o.type==="feast") || (hour==="V1" && ctx && ctx.assumEve)) list = list.filter(m=>m.kind!=="octave"); const sk = new Set(); list = list.filter(m=>{ if(!["bvm","cross","dominic","tempore"].includes(m.kind)) return true; if(sk.has(m.kind)) return false; sk.add(m.kind); return true; }); const ms = orderMems(list, ctx && ctx.dd).map(m=>memoria(m, m.hour||hour, m.ctx||ctx)).filter(Boolean); if(!ms.length) return; H("Memorie","Commemorations"); ms.forEach(m=>{ R(m.title+"."); if(m.ant) A(fullAnt(m.ant)); if(m.v) VR(m.v, m.r||""); if(m.or){ R("Oremus."); TX(fixPer(m.or),"Oratio"); } }); };
@@ -1233,8 +1249,9 @@ function office(dd0, hour){
     if(festal && sl.ants.length>=1 && real.length<=1){ groups = [{ant:sl.ants[0], ps:[].concat(...SUN)}]; used.add(x.si); break; } }
    if(!groups) groups = pL.groups.filter(g=>g.ps.length && !g.ps.includes("benedictus"));
    H("Psalmi","Psalms"); psalmody(groups.filter(g=>!g.ps.includes("benedictus")));
-   capBlock("L", srcs.concat([{si:psalterSec(dd.dow,"M"),blk:"main"}])) || capBlock("V1", srcs);
-   hymnBlock("L", srcs); vrBlock("L", srcs);
+   const lentX = lentFer(srcs);
+   capBlock("L", srcs.concat(lentX, [{si:psalterSec(dd.dow,"M"),blk:"main"}])) || capBlock("V1", srcs);
+   hymnBlock("L", srcs.concat(lentX)); vrBlock("L", srcs.concat(lentX));
    H("Ad Benedictus","Benedictus");
    const ben = (dd.dow===0 && sr && sr.ben) || first("L","cant",srcs) || pL.cant;
    if(ben){ A(ben); items.push({k:"p",ids:["benedictus"]}); A(ben); } else items.push({k:"p",ids:["benedictus"]});
@@ -1347,9 +1364,10 @@ function office(dd0, hour){
   const h = plan.rest==="B" ? "V1" : "V2";
   const resp = restIsFeast && h==="V1" && (owner.rank||0)>=3;
   const extra = plan.rest==="B" ? [] : (a==="fer"||a==="sun" ? [{si:psalterSec(dd.dow,"V"),blk:"main"}] : []);
-  capBlock(h, restSrc.concat(extra), resp) || capBlock(h==="V1"?"V2":"V1", restSrc.concat(extra), false);
-  hymnBlock(h, restSrc.concat(extra)) || hymnBlock(h==="V1"?"V2":"V1", restSrc);
-  vrBlock(h, restSrc.concat(extra)) || vrBlock(h==="V1"?"V2":"V1", restSrc);
+  const lentV = lentFer(restSrc.filter(x=>!x.common));
+  capBlock(h, restSrc.concat(extra), resp) || capBlock(h==="V1"?"V2":"V1", restSrc.concat(extra), false) || (lentV.length && (capBlock("V1", lentV, false)||capBlock("V2", lentV, false)));
+  hymnBlock(h, restSrc.concat(extra)) || hymnBlock(h==="V1"?"V2":"V1", restSrc) || (lentV.length && (hymnBlock("V1", lentV)||hymnBlock("V2", lentV)));
+  vrBlock(h, restSrc.concat(extra)) || vrBlock(h==="V1"?"V2":"V1", restSrc) || (lentV.length && (vrBlock("V1", lentV)||vrBlock("V2", lentV)));
   H("Ad Magnificat","Magnificat");
   let mag = null;
   { const temporalOwner = plan.rest==="B" ? (b==="sun"||b==="fer") : (a==="sun"||a==="fer"); const oa = oAnt(dd.d); if(temporalOwner && oa) mag = oa; }
